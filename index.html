@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나만의 제로에너지 하우스 빌더</title>
+  <style>
+    :root {
+      --bg: #f0f7f4;
+      --card: #ffffff;
+      --primary: #1b8a5a;
+      --primary-dark: #136843;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1e3db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #166534, #1b8a5a);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(22, 101, 52, 0.16);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .budget-box {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 12px;
+      min-width: 240px;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .budget-bar-bg {
+      background: rgba(255, 255, 255, 0.3);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fde047;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .budget-bar-fill.over {
+      background: #ff4d4f;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e6f4ee;
+      color: var(--primary-dark);
+    }
+
+    .badge.active-tag {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* 집 시각화 영역 */
+    .scene-wrapper {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cfe3d8;
+      margin-bottom: 14px;
+    }
+
+    #house-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .scene-overlay-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1f2937;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .season-indicator {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(17, 24, 39, 0.78);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* 요약 지표 */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    /* 버튼 영역 */
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      background: #eef2f1;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #e5e7eb;
+    }
+
+    .warning-text {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    /* 옵션 선택 패널 */
+    .option-group {
+      margin-bottom: 16px;
+    }
+
+    .option-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .option-group-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .option-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      border: 2px solid #e5e7eb;
+      background: #fff;
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: #86efac;
+      background: #f7fdf9;
+    }
+
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(27, 138, 90, 0.12);
+    }
+
+    .opt-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #111827;
+      display: block;
+    }
+
+    .opt-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: block;
+    }
+
+    .opt-cost {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 4px;
+      display: block;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* 시뮬레이션 결과 패널 */
+    .result-panel {
+      margin-top: 18px;
+      display: none;
+    }
+
+    .result-panel.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .season-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .season-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .season-card {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      opacity: 0.35;
+      transition: all 0.3s ease;
+    }
+
+    .season-card.active {
+      opacity: 1;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .season-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .mini-bars {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 12px;
+      height: 82px;
+      margin-bottom: 8px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 34px;
+    }
+
+    .bar-fill {
+      width: 24px;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.45s ease;
+      height: 0px;
+    }
+
+    .bar-consume {
+      background: #ef4444;
+    }
+
+    .bar-produce {
+      background: #10b981;
+    }
+
+    .bar-val {
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .bar-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .final-grade-box {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+      border: 2px solid #86efac;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .grade-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      text-align: center;
+      min-width: 145px;
+    }
+
+    .grade-badge.fail {
+      background: #6b7280;
+    }
+
+    .grade-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .grade-rate {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .grade-details {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .grade-details h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .grade-details p {
+      font-size: 0.9rem;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏡 나만의 제로에너지 하우스 빌더</h1>
+        <p>5,000만 원 예산 안에서 패시브·액티브 기술을 조합해 ZEB 1등급(자립률 100% 이상)에 도전하세요!</p>
+      </div>
+      <div class="budget-box">
+        <div class="budget-top">
+          <span>사용 예산</span>
+          <span id="budget-text">0 / 5,000만 원</span>
+        </div>
+        <div class="budget-bar-bg">
+          <div id="budget-bar" class="budget-bar-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- 왼쪽: 실시간 집 그래픽 & 실행 버튼 -->
+      <div class="card">
+        <div class="section-title">
+          <span>🏠 나의 건축 설계도</span>
+          <span class="badge" id="design-status">설계 중</span>
+        </div>
+
+        <div class="scene-wrapper">
+          <div class="scene-overlay-badge" id="orientation-badge">🧭 북향 (기본)</div>
+          <div class="season-indicator" id="season-badge">🌤️ 설계 모드</div>
+
+          <!-- 실시간 변화하는 SVG 집 일러스트 -->
+          <svg id="house-svg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg">
+            <!-- 하늘 배경 -->
+            <rect id="sky-bg" x="0" y="0" width="520" height="245" fill="#bae6fd" />
+            <!-- 태양 -->
+            <g id="sun-group" transform="translate(440, 58)">
+              <circle r="24" fill="#fde047" />
+              <circle r="31" fill="#fde047" opacity="0.28" />
+            </g>
+            <!-- 구름 -->
+            <g fill="#ffffff" opacity="0.82">
+              <ellipse cx="95" cy="58" rx="30" ry="14" />
+              <ellipse cx="118" cy="52" rx="22" ry="13" />
+              <ellipse cx="330" cy="48" rx="26" ry="11" />
+            </g>
+            <!-- 계절 효과(벚꽃/눈 등) -->
+            <g id="weather-particles"></g>
+
+            <!-- 땅과 잔디 -->
+            <rect id="ground-grass" x="0" y="235" width="520" height="22" fill="#4ade80" />
+            <rect x="0" y="255" width="520" height="65" fill="#92623a" />
+
+            <!-- 지열 히트펌프 (땅속 파이프) -->
+            <g id="geothermal-group" style="display:none;">
+              <rect x="372" y="212" width="32" height="28" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
+              <text x="388" y="230" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">지열</text>
+              <path d="M 380 240 L 380 298 L 430 298 L 430 265 L 470 265 L 470 298 L 396 298 L 396 240"
+                    fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 380 240 L 380 298 L 430 298 L 430
