@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>제로에너지 하우스 빌더</title>
+  <title>제로에너지 하우스 빌더 · 학생용</title>
+  <script src="firebase-config.js"></script>
   <style>
     :root {
       --sky-top: #c8f1f7;
@@ -14,26 +15,21 @@
       --card-border: #dfc392;
       --mint-header: #65c29f;
       --roof-coral: #ee8c59;
-      --roof-shadow: #d97542;
       --house-wall: #a87b51;
       --house-border: #89603b;
       --room-bg: #bd9066;
       --room-hover: #c99d73;
-      --room-done: #7ec495;
       --door-bg: #f1b88e;
       --text-dark: #4b382a;
       --text-muted: #7f6a58;
       --danger: #e5484d;
-      --danger-soft: #ffe5e5;
-      --save-blue: #0284c7;
-      --save-green: #15803d;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Pretendard", "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     }
 
     body {
@@ -41,798 +37,1129 @@
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 68%, var(--hill-front) 68%, var(--hill-front) 100%);
       color: var(--text-dark);
       overflow-x: hidden;
-      position: relative;
     }
 
     .hidden { display: none !important; }
 
-    /* 공통 배경 (구름 + 초록 언덕) */
-    .scenery-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .cloud {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 999px;
-      height: 38px;
-    }
-    .cloud::before, .cloud::after {
-      content: "";
-      position: absolute;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 50%;
-    }
-    .cloud-1 { width: 140px; top: 44px; left: 10%; }
-    .cloud-1::before { width: 54px; height: 54px; top: -22px; left: 22px; }
-    .cloud-1::after { width: 42px; height: 42px; top: -14px; right: 24px; }
+    /* 배경 일러스트 */
+    .scenery-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .cloud { position: absolute; background: rgba(255,255,255,.86); border-radius: 999px; height: 36px; }
+    .cloud::before, .cloud::after { content: ""; position: absolute; background: rgba(255,255,255,.86); border-radius: 50%; }
+    .cloud-1 { width: 140px; top: 42px; left: 10%; }
+    .cloud-1::before { width: 52px; height: 52px; top: -20px; left: 22px; }
+    .cloud-1::after { width: 40px; height: 40px; top: -12px; right: 24px; }
+    .cloud-2 { width: 165px; top: 82px; right: 14%; opacity: .78; }
+    .cloud-2::before { width: 60px; height: 60px; top: -24px; left: 30px; }
+    .cloud-2::after { width: 46px; height: 46px; top: -16px; right: 26px; }
+    .hill-1 { position: absolute; bottom: 44px; left: -10%; width: 65%; height: 220px; background: var(--hill-back); border-radius: 50% 50% 0 0; }
+    .hill-2 { position: absolute; bottom: 36px; right: -12%; width: 72%; height: 250px; background: #a5e392; border-radius: 50% 50% 0 0; }
+    .lawn { position: absolute; bottom: 0; left: 0; right: 0; height: 155px; background: var(--hill-front); }
 
-    .cloud-2 { width: 170px; top: 88px; right: 16%; opacity: 0.78; }
-    .cloud-2::before { width: 64px; height: 64px; top: -26px; left: 32px; }
-    .cloud-2::after { width: 48px; height: 48px; top: -18px; right: 28px; }
-
-    .hill-layer-1 {
-      position: absolute;
-      bottom: 44px;
-      left: -10%;
-      width: 65%;
-      height: 220px;
-      background: var(--hill-back);
-      border-radius: 50% 50% 0 0;
-    }
-    .hill-layer-2 {
-      position: absolute;
-      bottom: 36px;
-      right: -12%;
-      width: 72%;
-      height: 250px;
-      background: #a5e392;
-      border-radius: 50% 50% 0 0;
-    }
-    .lawn-floor {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 155px;
-      background: var(--hill-front);
-    }
-
-    /* 공통 버튼 */
+    /* 공통 버튼 & 카드 */
     .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: transform 0.12s, filter 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: none; border-radius: 14px; padding: 10px 16px; font-weight: 800; font-size: 0.92rem;
+      cursor: pointer; transition: transform .12s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-mint {
-      background: linear-gradient(180deg, #6bd0a9, #4eb890);
-      color: #fff;
-      box-shadow: 0 3px 0 #379270;
-    }
-    .btn-coral {
-      background: linear-gradient(180deg, #f39562, #e0763f);
-      color: #fff;
-      box-shadow: 0 3px 0 #b85828;
-    }
-    .btn-danger {
-      background: linear-gradient(180deg, #f16166, #dc3b42);
-      color: #fff;
-      box-shadow: 0 3px 0 #a8242a;
-    }
-    .btn-cream {
-      background: #fffdf4;
-      color: var(--text-dark);
-      border: 2px solid var(--card-border);
-    }
+    .btn:active:not(:disabled) { transform: scale(.96); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-mint { background: linear-gradient(180deg, #6bd0a9, #4eb890); color: #fff; box-shadow: 0 3px 0 #379270; }
+    .btn-coral { background: linear-gradient(180deg, #f39562, #e0763f); color: #fff; box-shadow: 0 3px 0 #b85828; }
+    .btn-danger { background: linear-gradient(180deg, #f16166, #dc3b42); color: #fff; box-shadow: 0 3px 0 #a8242a; }
+    .btn-cream { background: #fffdf4; color: var(--text-dark); border: 2px solid var(--card-border); }
 
-    /* 파스텔 카드 공통 */
     .cozy-card {
-      background: var(--card-bg);
-      border: 4px solid var(--card-border);
-      border-radius: 22px;
-      box-shadow: 0 8px 20px rgba(75, 56, 42, 0.12);
-      overflow: hidden;
+      background: var(--card-bg); border: 4px solid var(--card-border); border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(75,56,42,.12); overflow: hidden;
     }
-    .cozy-card-header {
-      background: var(--mint-header);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.96rem;
-      padding: 9px 14px;
-      text-align: center;
-      letter-spacing: -0.3px;
+    .cozy-head {
+      background: var(--mint-header); color: #fff; font-weight: 900; font-size: 0.96rem;
+      padding: 9px 14px; text-align: center;
     }
-    .cozy-card-body {
-      padding: 14px;
-    }
+    .cozy-body { padding: 14px; }
 
-    /* ================= 1. 대기 화면 (교사용 로비 + QR) ================= */
-    #view-lobby {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      padding: 24px 18px 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .lobby-grid {
-      width: 100%;
-      max-width: 1080px;
-      display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      gap: 22px;
-      align-items: stretch;
-    }
-    @media (max-width: 860px) {
-      .lobby-grid { grid-template-columns: 1fr; }
-    }
-
-    .qr-frame {
-      background: #fff;
-      border: 3px dashed #82cfa9;
-      border-radius: 20px;
-      padding: 16px;
-      text-align: center;
-      margin: 14px 0;
-    }
-    .qr-frame img {
-      width: 200px;
-      height: 200px;
-      display: block;
-      margin: 0 auto 8px;
-      border-radius: 10px;
-    }
-    .qr-url-box {
-      font-size: 0.76rem;
-      color: #2f7d5d;
-      background: #eefaf4;
-      padding: 6px 10px;
-      border-radius: 10px;
-      word-break: break-all;
-    }
-
-    /* ================= 2. 학생 입장 화면 ================= */
+    /* 로그인 화면 */
     #view-login {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: relative; z-index: 2; min-height: 100vh; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
     }
-    .login-box {
-      width: 100%;
-      max-width: 430px;
-    }
-    .field-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      color: var(--text-dark);
-    }
+    .login-box { width: 100%; max-width: 440px; }
+    .field-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; }
     .field input, .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 2.5px solid #e2cca2;
-      border-radius: 12px;
-      background: #fff;
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--text-dark);
-      outline: none;
+      width: 100%; padding: 10px 12px; border: 2.5px solid #e2cca2; border-radius: 12px;
+      background: #fff; font-size: 0.96rem; font-weight: 800; color: var(--text-dark); outline: none;
     }
-    .field input:focus, .field select:focus {
-      border-color: var(--mint-header);
-    }
+    .field input:focus, .field select:focus { border-color: var(--mint-header); }
 
-    /* ================= 3. 메인 하우스 게임 화면 (도담하우스 레이아웃) ================= */
-    #view-game {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      padding: 14px 16px 86px;
-      max-width: 1320px;
-      margin: 0 auto;
-    }
+    /* 게임 메인 화면 */
+    #view-game { position: relative; z-index: 2; min-height: 100vh; padding: 14px 16px 86px; max-width: 1320px; margin: 0 auto; }
+    .game-stage { display: grid; grid-template-columns: 208px 1fr 224px; gap: 16px; align-items: start; }
+    @media (max-width: 1020px) { .game-stage { grid-template-columns: 1fr; } }
 
-    .game-stage {
-      display: grid;
-      grid-template-columns: 205px 1fr 220px;
-      gap: 16px;
-      align-items: start;
-    }
+    .mascot-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+    .student-title { font-size: 1.08rem; font-weight: 900; margin-top: 4px; }
+    .student-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+    .turn-pill { background: #f58c38; color: #fff; font-weight: 900; font-size: 0.82rem; padding: 4px 12px; border-radius: 999px; margin: 8px 0 10px; }
 
-    @media (max-width: 1020px) {
-      .game-stage {
-        grid-template-columns: 1fr;
-      }
-      .side-left, .side-right {
-        display: grid;
-        grid-template-columns: 1fr;
-      }
-    }
+    .stat-list { display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; font-weight: 800; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; background: #f9f3e2; padding: 6px 9px; border-radius: 10px; }
+    .stat-row.ap-row { background: #fef3c7; color: #92400e; border: 1.5px solid #fcd34d; }
+    .stat-row.loss-row { background: #fee2e2; color: #b91c1c; }
+    .stat-row.save-row { background: #dcfce7; color: #166534; }
+    .stat-row.total-row { background: #e0f2fe; color: #0369a1; }
 
-    /* 왼쪽: 내 정보 카드 */
-    .mascot-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 10px;
+    /* 상단 4개 퀵 메뉴 */
+    .top-quick { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .q-tile {
+      position: relative; width: 118px; background: #fffdf8; border-radius: 18px; padding: 10px 8px 9px;
+      text-align: center; cursor: pointer; border: 3.5px solid #f3b53e; box-shadow: 0 5px 12px rgba(0,0,0,.08);
+      transition: transform .14s;
     }
-    .student-title {
-      font-size: 1.08rem;
-      font-weight: 900;
-      margin-top: 4px;
+    .q-tile:hover { transform: translateY(-3px); }
+    .q-tile.t-active { border-color: #b088f9; }
+    .q-tile.t-crisis { border-color: #ef6c6c; }
+    .q-tile.t-rank { border-color: #ec4899; }
+    .q-badge {
+      position: absolute; top: -10px; right: -8px; background: #fff; border: 2px solid #94a3b8;
+      color: #475569; font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
     }
-    .student-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .turn-pill {
-      background: #f58c38;
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.82rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin: 8px 0 10px;
-      display: inline-block;
-    }
-    .info-stat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-    .info-stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f9f3e2;
-      padding: 6px 9px;
-      border-radius: 10px;
-    }
-    .info-stat-row.ap-row {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1.5px solid #fcd34d;
-    }
-    .info-stat-row.loss-row {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-    .info-stat-row.save-row {
-      background: #dcfce7;
-      color: #166534;
-    }
+    .q-badge.alert { background: #ef4444; border-color: #b91c1c; color: #fff; animation: pulseB 1.4s infinite; }
+    @keyframes pulseB { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    .q-icon { font-size: 2rem; line-height: 1.1; margin-bottom: 4px; }
+    .q-label { font-size: 0.78rem; font-weight: 900; line-height: 1.2; }
 
-    /* 중앙 상단: 4개 퀵 메뉴 아이콘 카드 */
-    .top-quick-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
+    /* 중앙 하우스 */
+    .house-wrap { position: relative; max-width: 780px; margin: 0 auto; }
+    .roof-area { position: relative; width: 100%; height: 110px; margin-bottom: -4px; }
+    .roof-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 4px rgba(0,0,0,.08)); }
+    .roof-title {
+      position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+      color: #fff; font-size: 1.22rem; font-weight: 900; text-shadow: 0 2px 4px rgba(130,52,16,.35); pointer-events: none;
     }
-    .quick-tile {
-      position: relative;
-      width: 118px;
-      background: #fffdf8;
-      border-radius: 18px;
-      padding: 10px 8px 9px;
-      text-align: center;
-      cursor: pointer;
-      border: 3.5px solid #f5b942;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
-      transition: transform 0.14s;
-    }
-    .quick-tile:hover { transform: translateY(-3px); }
-    .quick-tile.t-passive { border-color: #f3b53e; }
-    .quick-tile.t-active { border-color: #b088f9; }
-    .quick-tile.t-crisis { border-color: #ef6c6c; }
-    .quick-tile.t-rank { border-color: #ec4899; }
-
-    .quick-badge {
-      position: absolute;
-      top: -10px;
-      right: -8px;
-      background: #fff;
-      border: 2px solid #94a3b8;
-      color: #475569;
-      font-size: 0.7rem;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    }
-    .quick-tile.t-crisis .quick-badge.alert {
-      background: #ef4444;
-      border-color: #b91c1c;
-      color: #fff;
-      animation: bounceBadge 1.4s infinite;
-    }
-    @keyframes bounceBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-    .quick-icon {
-      font-size: 2rem;
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
-    .quick-label {
-      font-size: 0.78rem;
-      font-weight: 900;
-      color: var(--text-dark);
-      line-height: 1.2;
-    }
-
-    /* 중앙 메인: 도담하우스 스타일 큰 집 + 내부 9칸 구역 보드 */
-    .house-stage-wrap {
-      position: relative;
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    .house-roof-area {
-      position: relative;
-      width: 100%;
-      height: 112px;
-      margin-bottom: -4px;
-    }
-    .house-roof-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.08));
-    }
-    .roof-title-overlay {
-      position: absolute;
-      bottom: 14px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      color: #fff;
-      font-size: 1.28rem;
-      font-weight: 900;
-      text-shadow: 0 2px 4px rgba(130, 52, 16, 0.35);
-      pointer-events: none;
-    }
-
     .house-body {
-      background: var(--house-wall);
-      border: 5px solid var(--house-border);
-      border-top: none;
-      border-radius: 0 0 22px 22px;
-      padding: 16px;
-      box-shadow: 0 14px 28px rgba(75, 56, 42, 0.22);
+      background: var(--house-wall); border: 5px solid var(--house-border); border-top: none;
+      border-radius: 0 0 22px 22px; padding: 16px; box-shadow: 0 14px 28px rgba(75,56,42,.22);
     }
-
-    .rooms-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 640px) {
-      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); } }
 
     .room-card {
-      background: var(--room-bg);
-      border-radius: 16px;
-      padding: 12px 11px;
-      min-height: 112px;
-      color: #fff;
-      cursor: pointer;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border: 2.5px solid rgba(255, 255, 255, 0.14);
-      transition: transform 0.14s, background 0.18s;
-      text-align: left;
+      background: var(--room-bg); border-radius: 16px; padding: 12px 11px; min-height: 114px; color: #fff;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      border: 2.5px solid rgba(255,255,255,.16); transition: transform .14s, background .18s; text-align: left;
     }
-    .room-card:hover {
-      transform: translateY(-3px);
-      background: var(--room-hover);
-    }
-    .room-card.lv1 {
-      background: #6ea986;
-      border-color: #a8e4be;
-    }
-    .room-card.lv2 {
-      background: #4e9a76;
-      border-color: #fde68a;
-    }
-    .room-card.has-problem {
-      border-color: #ff9c9c;
-      box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.5);
-    }
+    .room-card:hover { transform: translateY(-3px); background: var(--room-hover); }
+    .room-card.lv1 { background: #6ea986; border-color: #a8e4be; }
+    .room-card.lv2 { background: #4e9a76; border-color: #fde68a; }
+    .room-card.has-problem { border-color: #ff9c9c; }
+    .room-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 800; opacity: .94; margin-bottom: 4px; }
+    .room-tag { background: rgba(0,0,0,.18); padding: 2px 7px; border-radius: 999px; }
+    .room-title { font-size: 0.94rem; font-weight: 900; margin-bottom: 5px; }
+    .room-pill { display: inline-block; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 8px; margin-bottom: 5px; }
+    .room-pill.loss { background: #fee2e2; color: #b91c1c; }
+    .room-pill.save { background: #dcfce7; color: #166534; }
+    .room-pill.idle { background: rgba(255,255,255,.2); color: #fff9e6; }
+    .room-bot { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 800; }
+    .stars { color: #fde047; letter-spacing: 1px; }
 
-    .room-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      opacity: 0.92;
-      margin-bottom: 4px;
-    }
-    .room-tag {
-      background: rgba(0, 0, 0, 0.18);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .room-title {
-      font-size: 0.94rem;
-      font-weight: 900;
-      line-height: 1.25;
-      margin-bottom: 5px;
-    }
-    .room-status-pill {
-      display: inline-block;
-      font-size: 0.73rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 8px;
-      margin-bottom: 5px;
-    }
-    .room-status-pill.loss {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-    .room-status-pill.save {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .room-status-pill.idle {
-      background: rgba(255,255,255,0.2);
-      color: #fff9e6;
-    }
-    .room-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-    .room-stars { color: #fde047; letter-spacing: 1px; }
-
-    /* 9번째 칸: 아치형 현관 (긴급 문제/설비실) */
     .door-card {
-      background: var(--door-bg);
-      color: #6b3d1e;
-      border-radius: 90px 90px 16px 16px;
-      min-height: 112px;
-      padding: 16px 12px 12px;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      border: 3px solid #e19d6d;
-      transition: transform 0.14s;
+      background: var(--door-bg); color: #6b3d1e; border-radius: 90px 90px 16px 16px; min-height: 114px;
+      padding: 16px 10px 12px; text-align: center; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; border: 3px solid #e19d6d; transition: transform .14s;
     }
     .door-card:hover { transform: translateY(-3px); }
-    .door-card.crisis-active {
-      background: #ffd9d9;
-      border-color: #e5484d;
-      color: #991b1b;
-      animation: doorPulse 1.6s infinite;
-    }
-    @keyframes doorPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.45); }
-      50% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); }
-    }
+    .door-card.crisis-active { background: #ffd9d9; border-color: #e5484d; color: #991b1b; animation: doorP 1.6s infinite; }
+    @keyframes doorP { 0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)} 50%{box-shadow:0 0 0 8px rgba(229,72,77,0)} }
 
-    /* 잔디 위 귀여운 빨간 우체통 */
-    .mailbox-widget {
-      position: absolute;
-      left: -86px;
-      bottom: 8px;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.15s;
-    }
-    .mailbox-widget:hover { transform: scale(1.06); }
-    @media (max-width: 1140px) {
-      .mailbox-widget { display: none; }
-    }
-    .mailbox-label {
-      background: #fff;
-      border: 2px solid #f4a4a8;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.75rem;
-      font-weight: 900;
-      color: #5c4033;
-      margin-top: -6px;
-      display: inline-block;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.08);
-    }
+    /* 우체통 */
+    .mailbox { position: absolute; left: -86px; bottom: 8px; cursor: pointer; text-align: center; transition: transform .15s; }
+    .mailbox:hover { transform: scale(1.06); }
+    @media (max-width: 1140px) { .mailbox { display: none; } }
+    .mailbox-lbl { background: #fff; border: 2px solid #f4a4a8; border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 900; margin-top: -6px; display: inline-block; }
 
-    /* 오른쪽: 지금 할 일 카드 */
-    .todo-icon {
-      font-size: 2.2rem;
-      text-align: center;
-      margin-bottom: 6px;
+    /* 오른쪽 카드 */
+    .teacher-notice {
+      background: #fff4d1; border: 2px solid #f5c26b; border-radius: 14px; padding: 10px;
+      margin-bottom: 10px; font-size: 0.8rem; line-height: 1.45;
     }
-    .todo-title {
-      font-size: 0.96rem;
-      font-weight: 900;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-    .todo-desc {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-    .crisis-alert-box {
-      background: #ffe8e8;
-      border: 2px solid #f87171;
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .crisis-alert-box strong {
-      display: block;
-      font-size: 0.84rem;
-      color: #b91c1c;
-      margin-bottom: 3px;
-    }
-    .crisis-alert-box span {
-      display: block;
-      font-size: 0.76rem;
-      color: #7f1d1d;
-      margin-bottom: 8px;
-    }
+    .teacher-notice strong { display: block; color: #9a5800; margin-bottom: 3px; }
+    .crisis-box { background: #ffe8e8; border: 2px solid #f87171; border-radius: 14px; padding: 10px; margin-bottom: 12px; text-align: center; }
+    .crisis-box strong { display: block; font-size: 0.84rem; color: #b91c1c; margin-bottom: 3px; }
+    .crisis-box span { display: block; font-size: 0.76rem; color: #7f1d1d; margin-bottom: 8px; }
 
-    /* 하단 고정 도크 바 */
-    .bottom-dock {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fffef8;
-      border-top: 3px solid #e6d6b5;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      z-index: 30;
-      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+    /* 하단 도크 */
+    .dock {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fffef8; border-top: 3px solid #e6d6b5;
+      padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; z-index: 30; box-shadow: 0 -4px 14px rgba(0,0,0,.06);
     }
-    .dock-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .dock-lv {
-      background: #f58c38;
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.82rem;
-      padding: 6px 11px;
-      border-radius: 12px;
-      line-height: 1.1;
-      text-align: center;
-    }
-    .dock-meter {
-      background: #fef3c7;
-      border: 1.5px solid #f5d08a;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #7c4a12;
-    }
-    .dock-buttons {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .dock-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dock-lv { background: #f58c38; color: #fff; font-weight: 900; font-size: 0.8rem; padding: 6px 11px; border-radius: 12px; line-height: 1.1; text-align: center; }
+    .dock-meter { background: #fef3c7; border: 1.5px solid #f5d08a; border-radius: 999px; padding: 5px 12px; font-size: 0.8rem; font-weight: 800; color: #7c4a12; }
+    .dock-btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .dock-btn {
-      width: 52px;
-      height: 46px;
-      background: #fffdf4;
-      border: 2px solid #d5e6d2;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--text-dark);
-      transition: transform 0.1s, background 0.15s;
+      width: 54px; height: 46px; background: #fffdf4; border: 2px solid #d5e6d2; border-radius: 12px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 800; color: var(--text-dark);
     }
-    .dock-btn:hover { background: #eef9f1; transform: translateY(-2px); }
-    .dock-btn span.ico { font-size: 1.15rem; line-height: 1.1; }
+    .dock-btn:hover { background: #eef9f1; }
+    .dock-btn .ico { font-size: 1.12rem; line-height: 1.1; }
 
-    /* 모달 공통 */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(52, 38, 28, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 540px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #fffdf6;
-      border: 4px solid var(--card-border);
-      border-radius: 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-    }
-    .modal-head {
-      background: var(--mint-header);
-      color: #fff;
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-head.danger-head { background: #e55353; }
-    .modal-head h3 { font-size: 1.1rem; font-weight: 900; }
-    .modal-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255,255,255,0.25);
-      color: #fff;
-      font-size: 1.15rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
+    /* 모달 */
+    .modal-bg { position: fixed; inset: 0; background: rgba(52,38,28,.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    .modal-card { width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; background: #fffdf6; border: 4px solid var(--card-border); border-radius: 24px; box-shadow: 0 20px 45px rgba(0,0,0,.25); }
+    .modal-head { background: var(--mint-header); color: #fff; padding: 13px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-head.danger { background: #e55353; }
+    .modal-head h3 { font-size: 1.08rem; font-weight: 900; }
+    .modal-x { width: 32px; height: 32px; border-radius: 999px; border: none; background: rgba(255,255,255,.25); color: #fff; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
     .modal-body { padding: 18px; }
 
-    /* 모달 내부 상세 스펙 카드 */
-    .spec-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0;
-    }
-    .chip {
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 5px 9px;
-      border-radius: 9px;
-    }
-    .chip-ap { background: #fef3c7; color: #92400e; }
-    .chip-cost { background: #ffedd5; color: #c2410c; }
-    .chip-money { background: #e0f2fe; color: #0369a1; }
-    .chip-watt { background: #dcfce7; color: #166534; }
-    .chip-loss { background: #fee2e2; color: #b91c1c; }
+    .item-box { background: #fff; border: 2.5px solid #ead7b7; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .item-box.danger { border-color: #fca5a5; background: #fff5f5; }
+    .item-box.done { border-color: #86efac; background: #f0fdf4; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0; }
+    .chip { font-size: 0.77rem; font-weight: 900; padding: 5px 9px; border-radius: 9px; }
+    .c-ap { background: #fef3c7; color: #92400e; }
+    .c-cost { background: #ffedd5; color: #c2410c; }
+    .c-money { background: #e0f2fe; color: #0369a1; }
+    .c-watt { background: #dcfce7; color: #166534; }
+    .c-loss { background: #fee2e2; color: #b91c1c; }
 
-    .item-box {
-      background: #fff;
-      border: 2.5px solid #ead7b7;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .item-box.danger-box {
-      border-color: #fca5a5;
-      background: #fff5f5;
-    }
-    .item-box.done-box {
-      border-color: #86efac;
-      background: #f0fdf4;
-    }
-
-    /* 랭킹 테이블 */
-    .rank-filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .rank-filters select {
-      padding: 7px 10px;
-      border: 2px solid var(--card-border);
-      border-radius: 10px;
-      font-weight: 800;
-      background: #fff;
-      color: var(--text-dark);
-    }
-    .rank-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-    .rank-table th {
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 2px solid #ead7b7;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-    }
-    .rank-table td {
-      padding: 9px 6px;
-      border-bottom: 1px solid #f4ead7;
-      font-weight: 800;
-    }
+    .rank-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rank-filters select { padding: 7px 10px; border: 2px solid var(--card-border); border-radius: 10px; font-weight: 800; background: #fff; color: var(--text-dark); }
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .rank-table th { text-align: left; padding: 8px 6px; border-bottom: 2px solid #ead7b7; color: var(--text-muted); font-size: 0.78rem; }
+    .rank-table td { padding: 9px 6px; border-bottom: 1px solid #f4ead7; font-weight: 800; }
     .rank-table tr.me-row { background: #e6faef; }
 
-    /* 토스트 */
     #toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #3f2e21;
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s;
-      z-index: 250;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #3f2e21; color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 0.88rem;
+      font-weight: 800; opacity: 0; pointer-events: none; transition: all .25s; z-index: 250;
     }
-    #toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-
-  <!-- 포근한 파스텔 배경 -->
   <div class="scenery-bg">
     <div class="cloud cloud-1"></div>
     <div class="cloud cloud-2"></div>
-    <div class="hill-layer-1"></div>
-    <div class="hill-layer-2"></div>
-    <div class="lawn-floor"></div>
+    <div class="hill-1"></div>
+    <div class="hill-2"></div>
+    <div class="lawn"></div>
   </div>
 
-  <!-- ==================== 1. 교사용 대기 화면 (QR + 에너지 절약 랭킹) ==================== -->
-  <section id="view-lobby">
-    <div class="lobby-grid">
-      <!--
+  <!-- 1. 학생 로그인 화면 -->
+  <section id="view-login">
+    <div class="cozy-card login-box">
+      <div class="cozy-head" id="login-room-title">🏡 제로에너지 하우스 입장</div>
+      <div class="cozy-body">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-size:2.6rem;">🏡</div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">
+            학년·반·번호·이름을 입력하면 나만의 고유 건축 페이지가 열립니다.<br>
+            매 턴 <strong>활동력 10/10</strong>으로 집의 문제를 고치고 에너지를 절약해 보세요!
+          </p>
+        </div>
+
+        <div id="closed-banner" class="item-box danger hidden" style="text-align:center; font-weight:800; color:#b91c1c;">
+          🔒 현재 선생님이 수업 입장을 잠시 닫아 두셨습니다.
+        </div>
+
+        <div class="field-3">
+          <div class="field">
+            <label>학년</label>
+            <select id="in-grade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select>
+          </div>
+          <div class="field">
+            <label>반</label>
+            <input id="in-class" type="number" min="1" max="20" value="1" />
+          </div>
+          <div class="field">
+            <label>번호</label>
+            <input id="in-num" type="number" min="1" max="45" value="1" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:16px;">
+          <label>이름</label>
+          <input id="in-name" type="text" placeholder="예: 김도담" maxlength="10" />
+        </div>
+
+        <button class="btn btn-mint" style="width:100%; padding:13px; font-size:1rem;" onclick="enterStudentGame()">
+          ▶ 내 제로에너지 하우스 입장하기
+        </button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1.5px dashed #e6d5b8;">
+          <span id="login-sync-badge" style="font-size:0.76rem; font-weight:800; color:var(--text-muted);">💾 자동 저장</span>
+          <a href="teacher.html" style="font-size:0.8rem; font-weight:900; color:#5e35b1; text-decoration:none;">👩‍🏫 교사용 대기화면 / QR ›</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 학생 메인 게임 화면 -->
+  <section id="view-game" class="hidden">
+    <div class="game-stage">
+      <!-- 왼쪽: 내 정보 -->
+      <aside>
+        <div class="cozy-card">
+          <div class="cozy-head">내 정보</div>
+          <div class="cozy-body">
+            <div class="mascot-wrap">
+              <svg width="68" height="68" viewBox="0 0 80 80">
+                <polygon points="10,36 40,10 70,36" fill="#ff9e80" stroke="#e57358" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="17" y="34" width="46" height="36" rx="10" fill="#fff5d6" stroke="#dfc392" stroke-width="3"/>
+                <circle cx="31" cy="49" r="3.5" fill="#4b382a"/><circle cx="49" cy="49" r="3.5" fill="#4b382a"/>
+                <circle cx="24" cy="54" r="3.5" fill="#ffab91" opacity=".7"/><circle cx="56" cy="54" r="3.5" fill="#ffab91" opacity=".7"/>
+                <path d="M 35 55 Q 40 60 45 55" fill="none" stroke="#4b382a" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <div class="student-title" id="info-name">학생</div>
+              <div class="student-sub" id="info-class">1학년 1반 1번</div>
+              <span class="turn-pill" id="info-turn">1 / 8턴</span>
+            </div>
+
+            <div class="stat-list">
+              <div class="stat-row ap-row"><span>⚡ 활동력</span><span id="info-ap">10 / 10</span></div>
+              <div class="stat-row"><span>💰 보유 예산</span><span id="info-money">2,200만 원</span></div>
+              <div class="stat-row save-row"><span>🔋 턴당 절약</span><span id="info-save-w">+0W</span></div>
+              <div class="stat-row loss-row"><span>⚠️ 미해결 소비</span><span id="info-loss-w">-0W</span></div>
+              <div class="stat-row total-row"><span>🏆 누적 절약</span><span id="info-total-w">0W</span></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 중앙: 4개 퀵메뉴 + 큰 집(9칸) -->
+      <main>
+        <div class="top-quick">
+          <div class="q-tile" onclick="openCategoryModal('passive')">
+            <span class="q-badge" id="badge-passive">0/8</span>
+            <div class="q-icon">🧊</div>
+            <div class="q-label">패시브 기술<br>(열손실 막기)</div>
+          </div>
+          <div class="q-tile t-active" onclick="openCategoryModal('active')">
+            <span class="q-badge" id="badge-active">0/8</span>
+            <div class="q-icon">☀️</div>
+            <div class="q-label">액티브 기술<br>(에너지 생산)</div>
+          </div>
+          <div class="q-tile t-crisis" onclick="openProblemsModal()">
+            <span class="q-badge alert" id="badge-problems">5개 문제</span>
+            <div class="q-icon">🚨</div>
+            <div class="q-label">미해결 문제<br>(에너지 낭비)</div>
+          </div>
+          <div class="q-tile t-rank" onclick="openRankingModal()">
+            <span class="q-badge" id="badge-my-rank">순위 보기</span>
+            <div class="q-icon">🏆</div>
+            <div class="q-label">에너지 절약<br>반별 랭킹</div>
+          </div>
+        </div>
+
+        <div class="house-wrap">
+          <div class="roof-area">
+            <svg class="roof-svg" viewBox="0 0 800 120" preserveAspectRatio="none">
+              <rect x="595" y="18" width="52" height="62" rx="6" fill="#ee8c59"/>
+              <rect x="589" y="12" width="64" height="14" rx="5" fill="#e07b47"/>
+              <polygon points="10,96 400,6 790,96" fill="#ee8c59"/>
+              <rect x="6" y="88" width="788" height="32" rx="12" fill="#e5804c"/>
+            </svg>
+            <div class="roof-title" id="roof-title">❄️ 1년차 겨울 · 나만의 제로에너지 하우스</div>
+          </div>
+
+          <div class="house-body">
+            <div class="rooms-grid" id="rooms-grid"></div>
+          </div>
+
+          <div class="mailbox" onclick="openLogModal()" title="턴별 에너지 기록 우체통">
+            <svg width="68" height="84" viewBox="0 0 80 96">
+              <rect x="35" y="42" width="10" height="44" rx="4" fill="#c08457"/>
+              <rect x="16" y="16" width="48" height="32" rx="14" fill="#f26b7a"/>
+              <rect x="22" y="29" width="24" height="5" rx="2" fill="#fff" opacity=".8"/>
+              <rect x="54" y="6" width="6" height="22" rx="2" fill="#fbbf24"/>
+              <rect x="54" y="6" width="14" height="8" rx="2" fill="#fbbf24"/>
+            </svg>
+            <div class="mailbox-lbl">💌 우체통</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 오른쪽: 지금 할 일 + 선생님 공지 -->
+      <aside>
+        <div class="cozy-card">
+          <div class="cozy-head">지금 할 일</div>
+          <div class="cozy-body">
+            <div id="teacher-notice-box" class="teacher-notice hidden">
+              <strong>👩‍🏫 선생님 공지</strong>
+              <span id="teacher-notice-text"></span>
+            </div>
+
+            <div style="font-size:2.1rem; text-align:center; margin-bottom:4px;" id="todo-icon">❄️</div>
+            <div style="font-size:0.96rem; font-weight:900; text-align:center; margin-bottom:4px;" id="todo-title">1년차 겨울</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); text-align:center; line-height:1.45; margin-bottom:12px;" id="todo-desc"></div>
+
+            <div id="todo-crisis-box" class="crisis-box hidden">
+              <strong id="todo-crisis-name">🥶 수도 동파 발생!</strong>
+              <span id="todo-crisis-meta">미해결 시 -120W · 활동력 3 소모</span>
+              <button id="todo-crisis-btn" class="btn btn-danger" style="width:100%; padding:8px; font-size:0.82rem;" onclick="resolveCurrentCrisis()">해결하기</button>
+            </div>
+
+            <button id="btn-next-turn" class="btn btn-mint" style="width:100%; padding:12px;" onclick="finishCurrentTurn()">▶ 다음 턴 진행</button>
+
+            <div style="text-align:center; font-size:0.78rem; color:var(--text-muted); font-weight:800; margin-top:10px;" id="todo-progress"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 하단 도크 -->
+    <footer class="dock">
+      <div class="dock-left">
+        <div class="dock-lv" id="dock-turn">1턴</div>
+        <div>
+          <div style="font-weight:900; font-size:0.88rem;" id="dock-student">학생</div>
+          <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;" id="dock-sync">💾 자동 저장 · 턴당 예상 수익 +200만 원</div>
+        </div>
+        <div class="dock-meter" id="dock-meter">⚡ 순 절약: 0W/턴 · 누적 0W</div>
+      </div>
+
+      <div class="dock-btns">
+        <button class="dock-btn" onclick="openCategoryModal('passive')"><span class="ico">🧊</span>패시브</button>
+        <button class="dock-btn" onclick="openCategoryModal('active')"><span class="ico">☀️</span>액티브</button>
+        <button class="dock-btn" onclick="openProblemsModal()"><span class="ico">🚨</span>문제점</button>
+        <button class="dock-btn" onclick="openRankingModal()"><span class="ico">🏆</span>랭킹</button>
+        <button class="dock-btn" onclick="openLogModal()"><span class="ico">💌</span>기록</button>
+        <button class="dock-btn" onclick="confirmRestart()"><span class="ico">🔄</span>초기화</button>
+        <button class="dock-btn" onclick="logoutStudent()"><span class="ico">🚪</span>나가기</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 공통 상세 모달 -->
+  <div id="modal-dyn" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-dyn')">
+    <div class="modal-card">
+      <div class="modal-head" id="dyn-head">
+        <h3 id="dyn-title">제목</h3>
+        <button class="modal-x" onclick="closeModal('modal-dyn')">×</button>
+      </div>
+      <div class="modal-body" id="dyn-body"></div>
+    </div>
+  </div>
+
+  <!-- 반별 에너지 절약 랭킹 모달 -->
+  <div id="modal-rank" class="modal-bg hidden" onclick="if(event.target===this) closeModal('modal-rank')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🏆 반별 에너지 절약 순위 (누적 W)</h3>
+        <button class="modal-x" onclick="closeModal('modal-rank')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="rank-filters">
+          <select id="rf-grade" onchange="renderRankModal()">
+            <option value="all">전체 학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+          </select>
+          <select id="rf-class" onchange="renderRankModal()">
+            <option value="all">전체 반</option>
+            <option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option>
+            <option value="6">6반</option><option value="7">7반</option><option value="8">8반</option><option value="9">9반</option><option value="10">10반</option>
+          </select>
+          <button class="btn btn-cream" style="padding:6px 10px; font-size:0.8rem;" onclick="loadRankings(true)">🔄 새로고침</button>
+        </div>
+        <div style="max-height:370px; overflow-y:auto;">
+          <table class="rank-table">
+            <thead>
+              <tr><th>순위</th><th>학번 / 이름</th><th>누적 절약</th><th>턴당 순절약</th><th>잔여 예산</th></tr>
+            </thead>
+            <tbody id="rank-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const CFG = window.ZEH_CONFIG || {};
+    const MAX_TURNS = 8;
+    const AP_PER_TURN = 10;
+    const INITIAL_MONEY = 2200;
+    const BASE_TURN_GRANT = 200;
+
+    const TURNS = [
+      { turn: 1, icon: "❄️", season: "1년차 겨울", desc: "한파 시작! 수도 동파와 단열이 안 되는 벽체를 점검하세요." },
+      { turn: 2, icon: "🌸", season: "1년차 봄", desc: "황사 먼지가 날아옵니다. 집진기와 환기를 관리하세요." },
+      { turn: 3, icon: "☀️", season: "1년차 여름", desc: "폭염과 강한 햇빛! 태양열·차양 기술이 큰 힘을 냅니다." },
+      { turn: 4, icon: "🍁", season: "1년차 가을", desc: "일교차가 커져 외벽 결로와 열손실이 생기기 쉽습니다." },
+      { turn: 5, icon: "🌨️", season: "2년차 겨울", desc: "2년차 한파와 폭설! 패시브·액티브 조합으로 버텨내세요." },
+      { turn: 6, icon: "🌱", season: "2년차 봄", desc: "집안 곳곳의 대기전력과 환기 효율을 최대로 끌어올리세요." },
+      { turn: 7, icon: "🔥", season: "2년차 여름", desc: "역대급 전력 피크! ESS와 단열 기술의 효과를 확인하세요." },
+      { turn: 8, icon: "🏆", season: "2년차 가을 (최종)", desc: "마지막 턴입니다! 남은 활동력으로 에너지 절약 1위에 도전하세요!" }
+    ];
+
+    const ZONES = [
+      {
+        id: "wall", category: "passive", tag: "패시브 1", icon: "🧱", name: "외벽 단열",
+        defect: { name: "단열이 안 되는 벽체", lossW: 100 },
+        levels: [
+          { title: "고성능 외단열재 시공", ap: 3, cost: 600, saveMoney: 60, saveW: 100, science: "외벽을 단열재로 감싸 전도 열손실(-100W)을 차단합니다." },
+          { title: "진공 단열재 보강", ap: 4, cost: 900, saveMoney: 90, saveW: 120, science: "내부 진공층으로 전도·대류 열 이동을 극소화합니다." }
+        ]
+      },
+      {
+        id: "window", category: "passive", tag: "패시브 2", icon: "🪟", name: "창호 시스템",
+        defect: { name: "열이 새는 일반 단창", lossW: 80 },
+        levels: [
+          { title: "기밀 이중창 교체", ap: 2, cost: 450, saveMoney: 45, saveW: 60, science: "두 유리 사이 공기층이 창문 열손실(-80W)을 막아줍니다." },
+          { title: "로이(Low-E) 삼중창", ap: 3, cost: 750, saveMoney: 75, saveW: 100, science: "금속 코팅막이 복사열을 반사해 냉난방 효율을 높입니다." }
+        ]
+      },
+      {
+        id: "hrv", category: "passive", tag: "패시브 3", icon: "🌬️", name: "환기 설비",
+        defect: { name: "창문 환기 열손실", lossW: 60 },
+        levels: [
+          { title: "열회수 환기장치(ERV)", ap: 3, cost: 500, saveMoney: 50, saveW: 70, science: "버려지는 실내 공기의 열을 70% 이상 회수해 환기합니다." },
+          { title: "스마트 CO₂ 자동 환기", ap: 2, cost: 400, saveMoney: 40, saveW: 50, science: "센서로 필요할 때만 환기해 불필요한 전력 낭비를 줄입니다." }
+        ]
+      },
+      {
+        id: "eaves", category: "passive", tag: "패시브 4", icon: "🏡", name: "처마 · 지붕",
+        defect: { name: "여름 직사광선 열유입", lossW: 50 },
+        levels: [
+          { title: "남향 차양 처마 설치", ap: 2, cost: 350, saveMoney: 35, saveW: 50, science: "여름 높은 햇빛은 가리고 겨울 낮은 햇빛은 실내로 들입니다." },
+          { title: "옥상 녹화(쿨루프)", ap: 3, cost: 550, saveMoney: 55, saveW: 80, science: "식물의 증산 작용과 토양 단열층이 지붕 열기를 낮춥니다." }
+        ]
+      },
+      {
+        id: "solar", category: "active", tag: "액티브 1", icon: "☀️", name: "태양열 · 태양광",
+        defect: null,
+        levels: [
+          { title: "태양열 집진기 설치", ap: 4, cost: 1000, saveMoney: 100, saveW: 100, science: "지붕 집진기로 태양열을 모아 온수와 난방 에너지를 생산합니다." },
+          { title: "고효율 태양광 패널 확장", ap: 4, cost: 1200, saveMoney: 130, saveW: 150, science: "광전 효과로 태양빛을 전기로 바꿔 집 전력을 자급합니다." }
+        ]
+      },
+      {
+        id: "geothermal", category: "active", tag: "액티브 2", icon: "🌋", name: "지열 히트펌프",
+        defect: null,
+        levels: [
+          { title: "지열 히트펌프 설치", ap: 4, cost: 1100, saveMoney: 110, saveW: 130, science: "연중 15℃ 안팎의 일정한 땅속 지열로 안정적 에너지를 얻습니다." },
+          { title: "심부 지중 열교환기 증설", ap: 3, cost: 850, saveMoney: 90, saveW: 110, science: "깊은 지층 열원을 추가 연결해 겨울철 난방 효율을 높입니다." }
+        ]
+      },
+      {
+        id: "wind", category: "active", tag: "액티브 3", icon: "💨", name: "소형 풍력",
+        defect: null,
+        levels: [
+          { title: "마당 소형 풍력 터빈", ap: 3, cost: 700, saveMoney: 70, saveW: 90, science: "바람의 운동 에너지로 밤이나 흐린 날에도 전기를 생산합니다." },
+          { title: "저소음 수직축 블레이드", ap: 3, cost: 650, saveMoney: 70, saveW: 85, science: "어느 방향에서 부는 약한 바람에도 발전되도록 개선합니다." }
+        ]
+      },
+      {
+        id: "ess", category: "active", tag: "액티브 4", icon: "🔋", name: "전력 ESS",
+        defect: null,
+        levels: [
+          { title: "가정용 ESS 배터리 설치", ap: 3, cost: 800, saveMoney: 80, saveW: 100, science: "낮에 남는 신재생 전기를 저장해 밤이나 피크 시간에 사용합니다." },
+          { title: "AI 스마트 에너지 관리(HEMS)", ap: 3, cost: 750, saveMoney: 85, saveW: 110, science: "가전 전력 소비를 자동 최적화해 숨은 낭비를 차단합니다." }
+        ]
+      }
+    ];
+
+    const TURN_CRISES = [
+      { turn: 1, icon: "🥶", title: "수도 동파 발생!", desc: "한파로 외부 수도관이 얼어 보일러가 과열되고 있습니다.", fixName: "수도 동파 해결 (해빙·보온)", ap: 3, lossW: 120 },
+      { turn: 2, icon: "🌫️", title: "황사 먼지 오염!", desc: "지붕과 환기구에 황사 먼지가 쌓여 에너지 효율이 떨어졌습니다.", fixName: "집진기 세척 및 필터 청소", ap: 2, lossW: 90 },
+      { turn: 3, icon: "🔥", title: "폭염 냉방 과부하!", desc: "뜨거운 열기로 에어컨 전력 소비가 급증하고 있습니다.", fixName: "긴급 차양막 설치 및 점검", ap: 3, lossW: 130 },
+      { turn: 4, icon: "💧", title: "외벽 틈새 결로!", desc: "큰 일교차로 벽 틈새에 물방울이 맺혀 열이 새고 있습니다.", fixName: "기밀 테이프 보수 시공", ap: 2, lossW: 100 },
+      { turn: 5, icon: "🌨️", title: "폭설 지붕 매몰!", desc: "지붕에 두껍게 쌓인 눈이 채광과 발전을 막고 있습니다.", fixName: "지붕 안전 제설 작업", ap: 3, lossW: 140 },
+      { turn: 6, icon: "🔌", title: "대기전력 누수 감지!", desc: "집안 곳곳 낡은 콘센트에서 전력이 줄줄 새고 있습니다.", fixName: "스마트 멀티탭 전면 교체", ap: 2, lossW: 80 },
+      { turn: 7, icon: "⚡", title: "전력 피크 과부하!", desc: "무더위 과부하로 배전반 효율이 급감했습니다.", fixName: "배전반 분산 및 인버터 점검", ap: 3, lossW: 150 },
+      { turn: 8, icon: "🌀", title: "강풍 설비 흔들림!", desc: "가을 강풍에 외부 설비와 창틀이 흔들려 열이 샙니다.", fixName: "외부 설비 고정 및 창틀 점검", ap: 3, lossW: 120 }
+    ];
+
+    let currentStudent = null;
+    let gameState = null;
+    let cachedRankings = [];
+    let roomMeta = { open: true, todos: {} };
+
+    function getDbUrl() {
+      const p = new URLSearchParams(window.location.search).get("db");
+      const raw = p || CFG.databaseURL || localStorage.getItem("zeh4_db_url") || "";
+      return raw.trim().replace(/\/+$/, "");
+    }
+
+    function makeSafeKey(s) {
+      const hex = Array.from(s.name).map(c => c.codePointAt(0).toString(16)).join("");
+      return `s_${s.grade}_${s.cls}_${s.num}_${hex}`;
+    }
+
+    function createInitialState() {
+      const levels = {};
+      ZONES.forEach(z => levels[z.id] = 0);
+      return {
+        turn: 1, ap: AP_PER_TURN, money: INITIAL_MONEY, totalSavedW: 0,
+        finished: false, levels, crisisResolved: false,
+        logs: ["🏡 1년차 겨울(1턴) 시작! 매 턴 활동력 10/10으로 문제를 해결하고 에너지를 절약해 보세요."]
+      };
+    }
+
+    function getCurrentCrisis() {
+      if (!gameState || gameState.finished) return null;
+      return TURN_CRISES[gameState.turn - 1] || null;
+    }
+
+    function calcStats() {
+      let techSaveW = 0, techSaveMoney = 0, defectLossW = 0;
+      const unsolvedDefects = [];
+      ZONES.forEach(z => {
+        const lv = gameState.levels[z.id] || 0;
+        for (let i = 0; i < lv; i++) {
+          techSaveW += z.levels[i].saveW;
+          techSaveMoney += z.levels[i].saveMoney;
+        }
+        if (z.defect && lv === 0) {
+          defectLossW += z.defect.lossW;
+          unsolvedDefects.push({ zoneId: z.id, icon: z.icon, ...z.defect });
+        }
+      });
+      const crisis = getCurrentCrisis();
+      const crisisLossW = (crisis && !gameState.crisisResolved) ? crisis.lossW : 0;
+      const totalLossW = defectLossW + crisisLossW;
+      return {
+        techSaveW, techSaveMoney, defectLossW, crisisLossW, totalLossW,
+        netTurnW: techSaveW - totalLossW,
+        turnIncome: BASE_TURN_GRANT + techSaveMoney,
+        unsolvedDefects
+      };
+    }
+
+    // ===== 클라우드 & 로컬 동기화 =====
+    function readLocalRecords() {
+      try { return JSON.parse(localStorage.getItem("zeh4_records") || "{}"); }
+      catch (e) { return {}; }
+    }
+
+    async function syncStudentToCloud() {
+      if (!currentStudent || !gameState) return;
+      const stats = calcStats();
+      const key = makeSafeKey(currentStudent);
+      const record = {
+        key,
+        id: currentStudent.id,
+        grade: currentStudent.grade,
+        cls: currentStudent.cls,
+        num: currentStudent.num,
+        name: currentStudent.name,
+        turn: gameState.turn,
+        ap: gameState.ap,
+        money: gameState.money,
+        totalSavedW: gameState.totalSavedW,
+        turnNetW: stats.netTurnW,
+        unsolvedCount: stats.unsolvedDefects.length + (getCurrentCrisis() && !gameState.crisisResolved ? 1 : 0),
+        finished: gameState.finished,
+        updatedAt: Date.now()
+      };
+
+      // 로컬 저장
+      const map = readLocalRecords();
+      map[key] = record;
+      localStorage.setItem("zeh4_records", JSON.stringify(map));
+
+      // Firebase 전송
+      const db = getDbUrl();
+      if (db) {
+        try {
+          await fetch(`${db}/zeh4/students/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+          });
+        } catch (e) { console.warn("클라우드 전송 실패:", e); }
+      }
+    }
+
+    async function fetchRoomMeta() {
+      const localMeta = (() => {
+        try { return JSON.parse(localStorage.getItem("zeh4_meta") || "null"); } catch (e) { return null; }
+      })();
+      if (localMeta) roomMeta = { open: localMeta.open !== false, todos: localMeta.todos || {} };
+
+      const db = getDbUrl();
+      if (db) {
+        try {
+          const res = await fetch(`${db}/zeh4/meta.json`);
+          if (res.ok) {
+            const d = await res.json();
+            if (d) roomMeta = { open: d.open !== false, todos: d.todos || {} };
+          }
+        } catch (e) {}
+      }
+      applyRoomMetaToUI();
+    }
+
+    function applyRoomMetaToUI() {
+      document.getElementById("closed-banner").classList.toggle("hidden", roomMeta.open !== false);
+      if (!currentStudent) return;
+      const classKey = `${currentStudent.grade}-${currentStudent.cls}`;
+      const notice = (roomMeta.todos && (roomMeta.todos[classKey] || roomMeta.todos.all)) || "";
+      const box = document.getElementById("teacher-notice-box");
+      if (notice) {
+        box.classList.remove("hidden");
+        document.getElementById("teacher-notice-text").textContent = notice;
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    async function loadRankings(notify) {
+      let rows = Object.values(readLocalRecords());
+      const db = getDbUrl();
+      if (db) {
+        try {
+          const res = await fetch(`${db}/zeh4/students.json`);
+          if (res.ok) {
+            const data = await res.json();
+            rows = data ? Object.values(data) : [];
+          }
+        } catch (e) {}
+      }
+      cachedRankings = rows.sort((a, b) => (b.totalSavedW - a.totalSavedW) || (b.money - a.money));
+      renderRankModal();
+      updateMyRankBadge();
+      if (notify) showToast("🔄 반별 에너지 절약 순위를 새로고침했습니다!");
+    }
+
+    function updateMyRankBadge() {
+      if (!currentStudent) return;
+      const myClass = cachedRankings.filter(r => r.grade === currentStudent.grade && r.cls === currentStudent.cls);
+      const idx = myClass.findIndex(r => r.id === currentStudent.id);
+      document.getElementById("badge-my-rank").textContent = idx >= 0 ? `우리반 ${idx + 1}위` : "순위 보기";
+    }
+
+    // ===== 학생 입장 / 퇴장 =====
+    async function enterStudentGame() {
+      await fetchRoomMeta();
+      if (roomMeta.open === false) {
+        showToast("🔒 현재 선생님이 수업 입장을 닫아 두셨습니다.");
+        return;
+      }
+      const grade = Number(document.getElementById("in-grade").value);
+      const cls = Number(document.getElementById("in-class").value);
+      const num = Number(document.getElementById("in-num").value);
+      const name = document.getElementById("in-name").value.trim();
+      if (!cls || !num || !name) {
+        showToast("학년, 반, 번호, 이름을 모두 입력해 주세요!");
+        return;
+      }
+      const id = `${grade}-${cls}-${num}-${name}`;
+      currentStudent = { id, grade, cls, num, name };
+
+      const params = new URLSearchParams(window.location.search);
+      params.set("student", id);
+      window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+
+      loadSave();
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-game").classList.remove("hidden");
+      renderGame();
+      applyRoomMetaToUI();
+      await syncStudentToCloud();
+      loadRankings(false);
+      showToast(`🏡 ${grade}학년 ${cls}반 ${name}님의 집에 입장했습니다!`);
+    }
+
+    function logoutStudent() {
+      if (!confirm("현재 학생 화면에서 나가시겠습니까? (진행 기록은 자동 저장됩니다)")) return;
+      currentStudent = null;
+      const params = new URLSearchParams(window.location.search);
+      params.delete("student");
+      const q = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (q ? "?" + q : ""));
+      document.getElementById("view-game").classList.add("hidden");
+      document.getElementById("view-login").classList.remove("hidden");
+    }
+
+    function loadSave() {
+      const raw = localStorage.getItem("zeh4_save_" + currentStudent.id);
+      if (raw) { try { gameState = JSON.parse(raw); return; } catch (e) {} }
+      gameState = createInitialState();
+    }
+
+    function saveLocal() {
+      if (!currentStudent || !gameState) return;
+      localStorage.setItem("zeh4_save_" + currentStudent.id, JSON.stringify(gameState));
+    }
+
+    // ===== 화면 렌더링 =====
+    function renderGame() {
+      const turnInfo = TURNS[gameState.turn - 1];
+      const stats = calcStats();
+      const crisis = getCurrentCrisis();
+
+      document.getElementById("info-name").textContent = currentStudent.name;
+      document.getElementById("info-class").textContent = `${currentStudent.grade}학년 ${currentStudent.cls}반 ${currentStudent.num}번`;
+      document.getElementById("info-turn").textContent = gameState.finished ? "8 / 8턴 완료" : `${gameState.turn} /${MAX_TURNS}턴`;
+      document.getElementById("info-ap").textContent = `${gameState.ap} /${AP_PER_TURN}`;
+      document.getElementById("info-money").textContent = `${gameState.money.toLocaleString()}만 원`;
+      document.getElementById("info-save-w").textContent = `+${stats.techSaveW.toLocaleString()}W`;
+      document.getElementById("info-loss-w").textContent = stats.totalLossW > 0 ? `-${stats.totalLossW.toLocaleString()}W` : "0W (완벽!)";
+      document.getElementById("info-total-w").textContent = `${gameState.totalSavedW.toLocaleString()}W`;
+
+      const pDone = ZONES.filter(z => z.category === "passive").reduce((s, z) => s + gameState.levels[z.id], 0);
+      const aDone = ZONES.filter(z => z.category === "active").reduce((s, z) => s + gameState.levels[z.id], 0);
+      const pCount = stats.unsolvedDefects.length + (crisis && !gameState.crisisResolved ? 1 : 0);
+
+      document.getElementById("badge-passive").textContent = `${pDone}/8 완료`;
+      document.getElementById("badge-active").textContent = `${aDone}/8 완료`;
+      const pb = document.getElementById("badge-problems");
+      pb.textContent = pCount > 0 ? `${pCount}개 문제` : "문제 없음";
+      pb.classList.toggle("alert", pCount > 0);
+
+      document.getElementById("roof-title").textContent = `${turnInfo.icon} ${turnInfo.season} ·${currentStudent.name}의 제로에너지 하우스`;
+
+      const grid = document.getElementById("rooms-grid");
+      grid.innerHTML = "";
+      ZONES.forEach(z => {
+        const lv = gameState.levels[z.id];
+        const hasDefect = z.defect && lv === 0;
+        const zSaveW = (lv >= 1 ? z.levels[0].saveW : 0) + (lv >= 2 ? z.levels[1].saveW : 0);
+        const zSaveM = (lv >= 1 ? z.levels[0].saveMoney : 0) + (lv >= 2 ? z.levels[1].saveMoney : 0);
+        const nextSpec = lv < z.levels.length ? z.levels[lv] : null;
+
+        const btn = document.createElement("button");
+        btn.className = "room-card" + (lv === 1 ? " lv1" : lv >= 2 ? " lv2" : "") + (hasDefect ? " has-problem" : "");
+        btn.onclick = () => openZoneModal(z.id);
+
+        let pill = "";
+        if (hasDefect) pill = `<span class="room-pill loss">⚠️ ${z.defect.name} (-${z.defect.lossW}W)</span>`;
+        else if (lv > 0) pill = `<span class="room-pill save">✅ +${zSaveW}W · +${zSaveM}만/턴</span>`;
+        else pill = `<span class="room-pill idle">미설치 · 클릭하여 시공</span>`;
+
+        btn.innerHTML = `
+          <div>
+            <div class="room-top"><span class="room-tag">${z.tag}</span><span>${nextSpec ? `⚡${nextSpec.ap} · ${nextSpec.cost}만` : "MAX 완료"}</span></div>
+            <div class="room-title">${z.icon} ${z.name}</div>${pill}
+          </div>
+          <div class="room-bot">
+            <span class="stars">${"★".repeat(lv) + "☆".repeat(z.levels.length - lv)}</span>
+            <span>${lv === 0 ? "설치하기 ›" : lv < z.levels.length ? "강화하기 ›" : "최고단계"}</span>
+          </div>`;
+        grid.appendChild(btn);
+      });
+
+      const door = document.createElement("button");
+      const hasCrisis = crisis && !gameState.crisisResolved;
+      door.className = "door-card" + (hasCrisis ? " crisis-active" : "");
+      door.onclick = openProblemsModal;
+      door.innerHTML = hasCrisis
+        ? `<div style="font-size:1.7rem;">${crisis.icon}</div><div style="font-size:0.88rem;font-weight:900;">${crisis.title}</div><div style="font-size:0.74rem;font-weight:900;">미해결 -${crisis.lossW}W · ⚡${crisis.ap} 소모</div>`
+        : `<div style="font-size:1.6rem;">🚪</div><div style="font-size:0.9rem;font-weight:900;">현관 · 설비 점검</div><div style="font-size:0.74rem;font-weight:800;">${pCount > 0 ? `남은 결함 ${pCount}개 확인` : "모든 돌발 문제 해결!"}</div>`;
+      grid.appendChild(door);
+
+      document.getElementById("todo-icon").textContent = turnInfo.icon;
+      document.getElementById("todo-title").textContent = gameState.finished ? "8턴 챌린지 완료!" : turnInfo.season;
+      document.getElementById("todo-desc").textContent = gameState.finished
+        ? `총 ${gameState.totalSavedW.toLocaleString()}W 에너지를 절약했습니다!`
+        : turnInfo.desc;
+
+      const cBox = document.getElementById("todo-crisis-box");
+      if (hasCrisis) {
+        cBox.classList.remove("hidden");
+        document.getElementById("todo-crisis-name").textContent = `${crisis.icon}${crisis.title}`;
+        document.getElementById("todo-crisis-meta").textContent = `미해결 시 -${crisis.lossW}W · 활동력 ${crisis.ap} 소모`;
+        const cBtn = document.getElementById("todo-crisis-btn");
+        cBtn.textContent = `🛠️ ${crisis.fixName} (-${crisis.ap} AP)`;
+        cBtn.disabled = gameState.ap < crisis.ap;
+      } else {
+        cBox.classList.add("hidden");
+      }
+
+      const nextBtn = document.getElementById("btn-next-turn");
+      if (gameState.finished) {
+        nextBtn.textContent = "🎓 최종 결과 인증서 보기";
+        nextBtn.onclick = openFinalModal;
+      } else {
+        nextBtn.onclick = finishCurrentTurn;
+        nextBtn.textContent = gameState.turn === MAX_TURNS ? "🏁 8턴 종료 & 최종 정산" : `▶ ${gameState.turn}턴 종료 (다음 계절)`;
+      }
+
+      const netSign = stats.netTurnW >= 0 ? "+" : "";
+      document.getElementById("todo-progress").textContent = `진행 ${gameState.turn}/${MAX_TURNS}턴 · 이번 턴 예상 ${netSign}${stats.netTurnW}W`;
+
+      document.getElementById("dock-turn").innerHTML = `${gameState.turn}턴<br><span style="font-size:0.64rem;opacity:.9;">/ ${MAX_TURNS}턴</span>`;
+      document.getElementById("dock-student").textContent = `${currentStudent.grade}학년 ${currentStudent.cls}반 ${currentStudent.num}번 ${currentStudent.name}`;
+      document.getElementById("dock-sync").textContent = `${getDbUrl() ? "🟢 실시간 연동 중" : "💾 기기 저장 중"} · 턴당 예상 수익 +${stats.turnIncome.toLocaleString()}만 원`;
+      document.getElementById("dock-meter").textContent = `⚡ 순 절약 ${netSign}${stats.netTurnW}W/턴 · 누적 ${gameState.totalSavedW.toLocaleString()}W`;
+    }
+
+    // ===== 플레이어 행동 =====
+    function installZoneUpgrade(zoneId) {
+      if (gameState.finished) return;
+      const z = ZONES.find(x => x.id === zoneId);
+      const curLv = gameState.levels[zoneId];
+      if (curLv >= z.levels.length) return;
+      const spec = z.levels[curLv];
+
+      if (gameState.ap < spec.ap) { showToast(`⚡ 활동력이 부족합니다! (필요: ${spec.ap})`); return; }
+      if (gameState.money < spec.cost) { showToast(`💰 예산이 부족합니다! (필요: ${spec.cost.toLocaleString()}만 원)`); return; }
+
+      gameState.ap -= spec.ap;
+      gameState.money -= spec.cost;
+      gameState.levels[zoneId] = curLv + 1;
+      const fixTxt = (z.defect && curLv === 0) ? ` + [${z.defect.name} -${z.defect.lossW}W] 해결!` : "";
+      gameState.logs.unshift(`[${gameState.turn}턴 시공] ${spec.title} (활동력 -${spec.ap}, ${spec.cost}만 원 → 턴당 +${spec.saveMoney}만 원, +${spec.saveW}W${fixTxt})`);
+
+      saveLocal();
+      renderGame();
+      openZoneModal(zoneId);
+      syncStudentToCloud();
+      showToast(`✨ ${spec.title} 설치 완료!`);
+    }
+
+    function resolveCurrentCrisis() {
+      const c = getCurrentCrisis();
+      if (!c || gameState.crisisResolved) return;
+      if (gameState.ap < c.ap) { showToast(`⚡ 활동력이 부족합니다! (필요: ${c.ap})`); return; }
+
+      gameState.ap -= c.ap;
+      gameState.crisisResolved = true;
+      gameState.logs.unshift(`[${gameState.turn}턴 해결] ${c.title} → ${c.fixName} (활동력 -${c.ap}, -${c.lossW}W 손실 차단)`);
+
+      saveLocal();
+      renderGame();
+      closeModal("modal-dyn");
+      syncStudentToCloud();
+      showToast(`🛠️ ${c.fixName} 완료!`);
+    }
+
+    async function finishCurrentTurn() {
+      if (gameState.finished) return;
+      const stats = calcStats();
+      const finishedTurn = gameState.turn;
+      const turnInfo = TURNS[finishedTurn - 1];
+
+      gameState.totalSavedW += stats.netTurnW;
+      gameState.money += stats.turnIncome;
+      const netSign = stats.netTurnW >= 0 ? "+" : "";
+      gameState.logs.unshift(`[${finishedTurn}턴 정산 · ${turnInfo.season}] 절약 +${stats.techSaveW}W, 미해결 소비 -${stats.totalLossW}W → 순 ${netSign}${stats.netTurnW}W (예산 +${stats.turnIncome}만 원)`);
+
+      if (finishedTurn >= MAX_TURNS) {
+        gameState.finished = true;
+        saveLocal();
+        renderGame();
+        await syncStudentToCloud();
+        loadRankings(false);
+        openFinalModal();
+        return;
+      }
+
+      gameState.turn += 1;
+      gameState.ap = AP_PER_TURN;
+      gameState.crisisResolved = false;
+      const nextC = getCurrentCrisis();
+      if (nextC) gameState.logs.unshift(`[${gameState.turn}턴 돌발] ${nextC.icon}${nextC.title} (미해결 시 -${nextC.lossW}W / 활동력 ${nextC.ap})`);
+
+      saveLocal();
+      renderGame();
+      await syncStudentToCloud();
+      loadRankings(false);
+      openSettlementModal(finishedTurn, turnInfo, stats);
+    }
+
+    function confirmRestart() {
+      if (confirm("1턴부터 처음부터 다시 도전할까요?")) {
+        gameState = createInitialState();
+        saveLocal();
+        renderGame();
+        syncStudentToCloud();
+        showToast("🔄 1턴부터 다시 시작합니다!");
+      }
+    }
+
+    // ===== 모달들 =====
+    function showDyn(title, html, isDanger = false) {
+      document.getElementById("dyn-title").textContent = title;
+      document.getElementById("dyn-head").className = "modal-head" + (isDanger ? " danger" : "");
+      document.getElementById("dyn-body").innerHTML = html;
+      document.getElementById("modal-dyn").classList.remove("hidden");
+    }
+
+    function openZoneModal(zoneId) {
+      const z = ZONES.find(x => x.id === zoneId);
+      const curLv = gameState.levels[zoneId];
+      let html = "";
+      if (z.defect && curLv === 0) {
+        html += `<div class="item-box danger"><strong style="color:#b91c1c;">⚠️ 미해결 문제: ${z.defect.name}</strong><div style="font-size:0.84rem;color:#7f1d1d;margin-top:4px;">해결 전까지 매 턴 <strong>에너지 소비 -${z.defect.lossW}W</strong>가 발생합니다.</div></div>`;
+      }
+      z.levels.forEach((s, idx) => {
+        const isDone = curLv > idx, isNext = curLv === idx;
+        const ok = gameState.ap >= s.ap && gameState.money >= s.cost && !gameState.finished;
+        html += `
+          <div class="item-box ${isDone ? "done" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${idx + 1}단계. ${s.title}</strong>
+              <span style="font-size:0.78rem;font-weight:900;color:${isDone ? "#15803d" : "#7f6a58"};">${isDone ? "✅ 완료" : isNext ? "시공 가능" : "🔒 이전 단계 필요"}</span>
+            </div>
+            <div class="chips">
+              <span class="chip c-ap">⚡ 활동력 ${s.ap} 소모</span>
+              <span class="chip c-cost">💰 ${s.cost.toLocaleString()}만 원 소비</span>
+              <span class="chip c-money">💵 턴당 +${s.saveMoney}만 원 절약</span>
+              <span class="chip c-watt">🔋 턴당 +${s.saveW}W 절약</span>
+              ${(z.defect && idx === 0) ? `<span class="chip c-loss">🛡️ -${z.defect.lossW}W 제거</span>` : ""}
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">🔬 ${s.science}</p>
+            ${isNext ? `<button class="btn btn-mint" style="width:100%;" ${ok ? "" : "disabled"} onclick="installZoneUpgrade('${z.id}')">${gameState.ap < s.ap ? `⚡ 활동력 부족 (${gameState.ap}/${s.ap})` : gameState.money < s.cost ? `💰 예산 부족 (${gameState.money.toLocaleString()}만/${s.cost.toLocaleString()}만)` : `🔨 ${s.title} 설치 (-${s.ap} AP, -${s.cost.toLocaleString()}만 원)`}</button>` : ""}
+          </div>`;
+      });
+      showDyn(`${z.icon} ${z.name} (${z.tag})`, html);
+    }
+
+    function openCategoryModal(cat) {
+      const list = ZONES.filter(z => z.category === cat);
+      let html = `<p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:12px;">남은 활동력 <strong>⚡ ${gameState.ap}/10</strong> · 보유 예산 <strong>💰 ${gameState.money.toLocaleString()}만 원</strong></p>`;
+      list.forEach(z => {
+        const lv = gameState.levels[z.id];
+        const next = lv < z.levels.length ? z.levels[lv] : null;
+        html += `<div class="item-box ${!next ? "done" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${z.icon}${z.name} (Lv.${lv}/${z.levels.length})</strong>
+            <button class="btn btn-mint" style="padding:6px 12px;font-size:0.8rem;" onclick="openZoneModal('${z.id}')">상세 / 시공</button>
+          </div>
+          ${next ? `<div style="font-size:0.82rem;font-weight:800;">다음: ${next.title}</div><div class="chips" style="margin:4px 0 0;"><span class="chip c-ap">⚡ ${next.ap}</span><span class="chip c-cost">💰 ${next.cost}만</span><span class="chip c-money">💵 +${next.saveMoney}만/턴</span><span class="chip c-watt">🔋 +${next.saveW}W/턴</span></div>` : `<div style="font-size:0.82rem;color:#15803d;font-weight:800;">✅ 최고 단계 완료!</div>`}
+        </div>`;
+      });
+      showDyn(cat === "passive" ? "🧊 패시브 기술 목록" : "☀️ 액티브 기술 목록", html);
+    }
+
+    function openProblemsModal() {
+      const stats = calcStats();
+      const c = getCurrentCrisis();
+      const hasC = c && !gameState.crisisResolved;
+      let html = "";
+      if (hasC) {
+        const ok = gameState.ap >= c.ap;
+        html += `<div class="item-box danger">
+          <strong style="color:#b91c1c;font-size:1rem;">${c.icon} [돌발 문제] ${c.title}</strong>
+          <p style="font-size:0.84rem;color:#7f1d1d;margin:4px 0 8px;">${c.desc}</p>
+          <div class="chips"><span class="chip c-loss">⚠️ 미해결 시 에너지 소비 -${c.lossW}W</span><span class="chip c-ap">⚡ 활동력 ${c.ap} 소모</span></div>
+          <button class="btn btn-danger" style="width:100%;" ${ok ? "" : "disabled"} onclick="resolveCurrentCrisis()">${ok ? `🛠️ ${c.fixName} (-${c.ap} AP)` : `⚡ 활동력 부족 (${gameState.ap}/${c.ap})`}</button>
+        </div>`;
+      }
+      if (stats.unsolvedDefects.length) {
+        html += `<div style="font-weight:900;font-size:0.9rem;margin:8px 0;">🏠 미해결 주택 결함 (매 턴 에너지 소비)</div>`;
+        stats.unsolvedDefects.forEach(d => {
+          html += `<div class="item-box danger" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div><strong style="color:#b91c1c;">${d.icon}${d.name}</strong><div style="font-size:0.8rem;color:#7f1d1d;font-weight:800;">매 턴 에너지 소비 -${d.lossW}W</div></div>
+            <button class="btn btn-coral" style="padding:7px 12px;font-size:0.8rem;" onclick="openZoneModal('${d.zoneId}')">시공하기</button>
+          </div>`;
+        });
+      }
+      if (!hasC && !stats.unsolvedDefects.length) {
+        html = `<div style="text-align:center;padding:24px;"><div style="font-size:2.5rem;">🎉</div><strong style="display:block;margin-top:6px;">현재 미해결 문제가 없습니다!</strong></div>`;
+      }
+      showDyn("🚨 미해결 문제 및 에너지 낭비", html, hasC || stats.unsolvedDefects.length > 0);
+    }
+
+    function openSettlementModal(turnNum, turnInfo, stats) {
+      const nextT = TURNS[gameState.turn - 1];
+      const nextC = getCurrentCrisis();
+      const s = stats.netTurnW >= 0 ? "+" : "";
+      showDyn(`📊 ${turnNum}턴 정산 완료`, `
+        <div class="item-box done" style="text-align:center;">
+          <div style="font-size:0.86rem;font-weight:800;color:#15803d;">${turnInfo.icon}${turnInfo.season} 에너지 정산</div>
+          <div style="font-size:1.85rem;font-weight:900;color:${stats.netTurnW >= 0 ? "#15803d" : "#dc2626"};margin:6px 0;">${s}${stats.netTurnW.toLocaleString()}W</div>
+          <div class="chips" style="justify-content:center;">
+            <span class="chip c-watt">기술 절약 +${stats.techSaveW}W</span>
+            <span class="chip c-loss">미해결 소비 -${stats.totalLossW}W</span>
+            <span class="chip c-money">예산 +${stats.turnIncome}만 원</span>
+          </div>
+          <div style="font-size:0.86rem;font-weight:900;margin-top:6px;">🏆 누적 에너지 절약량: ${gameState.totalSavedW.toLocaleString()}W</div>
+        </div>
+        ${nextC ? `<div class="item-box danger"><strong style="color:#b91c1c;">${nextT.icon} ${nextT.season} 새 돌발 문제: ${nextC.icon} ${nextC.title}</strong><div style="font-size:0.82rem;color:#7f1d1d;margin-top:4px;">${nextC.desc}<br><strong>해결 활동력 ${nextC.ap} / 미해결 시 -${nextC.lossW}W</strong></div></div>` : ""}
+        <button class="btn btn-mint" style="width:100%;padding:12px;" onclick="closeModal('modal-dyn')">⚡ 활동력 10/10 충전! ${nextT.season} 시작</button>`);
+    }
+
+    function openFinalModal() {
+      const total = gameState.totalSavedW;
+      const stats = calcStats();
+      const grade = total >= 3200 ? "ZEB 1등급 마스터 🏆" : total >= 2200 ? "ZEB 2등급 우수 건축가 🥇" : total >= 1200 ? "ZEB 3등급 친환경 설계사 🥈" : "ZEB 절약 도전자 🥉";
+      showDyn("🎓 제로에너지 하우스 최종 인증서", `
+        <div class="item-box done" style="text-align:center;">
+          <div style="font-weight:800;color:#15803d;">${currentStudent.grade}학년 ${currentStudent.cls}반 ${currentStudent.num}번 ${currentStudent.name}</div>
+          <div style="font-size:1.5rem;font-weight:900;margin:6px 0;color:#065f46;">${grade}</div>
+          <div style="font-size:1.9rem;font-weight:900;color:#0284c7;">누적 절약 ${total.toLocaleString()}W</div>
+          <div class="chips" style="justify-content:center;margin-top:8px;">
+            <span class="chip c-watt">턴당 절약 +${stats.techSaveW}W</span>
+            <span class="chip c-loss">미해결 소비 -${stats.totalLossW}W</span>
+            <span class="chip c-money">잔여 예산 ${gameState.money.toLocaleString()}만 원</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-mint" style="flex:1;" onclick="closeModal('modal-dyn');openRankingModal();">🏆 반별 절약 순위 확인</button>
+          <button class="btn btn-cream" onclick="closeModal('modal-dyn');confirmRestart();">🔄 다시 도전</button>
+        </div>`);
+    }
+
+    function openLogModal() {
+      const html = gameState.logs.map(l => `<div class="item-box ${l.includes("돌발") ? "danger" : ""}" style="padding:10px 12px;font-size:0.82rem;font-weight:700;margin-bottom:8px;">${l}</div>`).join("");
+      showDyn("💌 우체통 · 나의 에너지 기록", html);
+    }
+
+    function openRankingModal() {
+      if (currentStudent) {
+        document.getElementById("rf-grade").value = String(currentStudent.grade);
+        document.getElementById("rf-class").value = String(currentStudent.cls);
+      }
+      document.getElementById("modal-rank").classList.remove("hidden");
+      loadRankings(false);
+    }
+
+    function renderRankModal() {
+      const g = document.getElementById("rf-grade").value;
+      const c = document.getElementById("rf-class").value;
+      const list = cachedRankings.filter(r => (g === "all" || String(r.grade) === g) && (c === "all" || String(r.cls) === c));
+      const tbody = document.getElementById("rank-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#9a8572;">아직 등록된 기록이 없습니다.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((r, i) => {
+        const me = currentStudent && r.id === currentStudent.id ? "me-row" : "";
+        const medal = i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`;
+        const s = r.turnNetW >= 0 ? "+" : "";
+        return `<tr class="${me}"><td>${medal}</td><td>${r.grade}-${r.cls}${r.num}번 ${r.name}${r.finished ? " ✅" : ""}</td><td style="color:${r.totalSavedW >= 0 ? "#15803d" : "#dc2626"};">${r.totalSavedW.toLocaleString()}W</td><td>${s}${r.turnNetW}W/턴</td><td>${r.money.toLocaleString()}만</td></tr>`;
+      }).join("");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    // ===== 부팅 =====
+    (async function init() {
+      if (CFG.roomTitle) document.getElementById("login-room-title").textContent = "🏡 " + CFG.roomTitle;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("db")) localStorage.setItem("zeh4_db_url", params.get("db"));
+
+      document.getElementById("login-sync-badge").textContent = getDbUrl() ? "🟢 실시간 랭킹 연동됨" : "🟡 이 기기 저장 모드";
+      await fetchRoomMeta();
+      setInterval(fetchRoomMeta, 20000);
+
+      const sp = params.get("student");
+      if (sp) {
+        const parts = sp.split("-");
+        if (parts.length >= 4) {
+          currentStudent = { id: sp, grade: Number(parts[0]), cls: Number(parts[1]), num: Number(parts[2]), name: parts.slice(3).join("-") };
+          loadSave();
+          document.getElementById("view-login").classList.add("hidden");
+          document.getElementById("view-game").classList.remove("hidden");
+          renderGame();
+          applyRoomMetaToUI();
+          loadRankings(false);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
