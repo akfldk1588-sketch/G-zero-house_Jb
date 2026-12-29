@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제로에너지 하우스 · 교사용 관리</title>
+  <script src="firebase-config.js"></script>
+  <style>
+    :root {
+      --bg: #f4f2fa;
+      --surface: #ffffff;
+      --accent: #6d4ec4;
+      --accent-dark: #5438a3;
+      --mint: #16a34a;
+      --coral: #ee8c59;
+      --danger: #dc2626;
+      --ink: #2b2638;
+      --muted: #6b657d;
+      --line: #e2ddf0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    header {
+      background: #fff; border-bottom: 2px solid var(--line); padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .logo { font-weight: 900; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
+    .logo small { background: var(--accent); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; }
+
+    nav { display: flex; gap: 5px; flex-wrap: wrap; }
+    nav button {
+      border: none; background: transparent; padding: 8px 13px; border-radius: 10px;
+      font-weight: 800; font-size: 0.9rem; color: var(--muted); cursor: pointer;
+    }
+    nav button.on { background: var(--accent); color: #fff; }
+    .hdr-right { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 0.84rem; font-weight: 800; }
+    .hdr-right a { text-decoration: none; color: var(--accent); }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 18px; }
+
+    .card {
+      background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(43,38,56,.04);
+    }
+    h2 { font-size: 1.25rem; font-weight: 900; margin-bottom: 10px; }
+    .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      border: none; border-radius: 11px; padding: 9px 15px; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; background: var(--accent); color: #fff; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+    .btn.green { background: var(--mint); }
+    .btn.red { background: var(--danger); }
+    .btn.small { padding: 6px 11px; font-size: 0.8rem; }
+
+    input, select, textarea {
+      border: 2px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 0.92rem; font-weight: 700;
+      color: var(--ink); background: #fff; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* 로그인 화면 */
+    .lock-wrap { max-width: 400px; margin: 70px auto; text-align: center; }
+
+    /* QR 대기 화면 */
+    .qr-stage {
+      background: linear-gradient(135deg, #d6f4f7 0%, #e7f9ee 65%, #a7e197 65%, #95dd86 100%);
+      border-radius: 24px; padding: 34px 24px; text-align: center; border: 4px solid #dfc392;
+    }
+    .qr-stage:fullscreen { display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 0; border: none; }
+    .qr-white {
+      background: #fff; display: inline-block; padding: 18px; border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.14); margin: 18px 0;
+    }
+    .qr-white img { width: 260px; height: 260px; display: block; }
+    .url-pill {
+      display: inline-block; background: rgba(255,255,255,.9); padding: 8px 16px; border-radius: 999px;
+      font-weight: 800; color: #166534; font-size: 0.9rem; word-break: break-all; margin-bottom: 14px;
+    }
+
+    /* 통계 카드 */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; }
+    .stat b { display: block; font-size: 1.7rem; font-weight: 900; color: var(--accent); }
+    .stat span { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+
+    /* 테이블 */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: #f2eefb; padding: 9px 8px; text-align: center; font-size: 0.8rem; color: #4c4266; }
+    td { border-top: 1px solid var(--line); padding: 8px; text-align: center; font-weight: 700; }
+    tr:hover td { background: #faf8ff; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+    .dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+
+    /* 반 대항전 (도담하우스 스타일 집 층수 그래프) */
+    .board-stage { background: #fff; border-radius: 20px; padding: 20px; border: 2px solid var(--line); }
+    .board-stage:fullscreen { overflow-y: auto; border-radius: 0; border: none; padding: 28px; }
+    .board-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .board-grid { grid-template-columns: 1fr; } }
+    .houses-arena {
+      background: linear-gradient(180deg, #dcf2ff 0%, #ffffff 70%, #b8e6a8 70%, #98dc88 100%);
+      border: 2px solid var(--line); border-radius: 18px; padding: 20px 14px 16px;
+      min-height: 390px; display: flex; align-items: flex-end; gap: 14px; overflow-x: auto;
+    }
+    .h-col { flex: 1; min-width: 100px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+    .h-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .h-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4ade80, #16a34a); }
+
+    .top-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-weight: 800;
+    }
+    .top-row:nth-child(odd) { background: #f8f6fc; }
+    .top-rk { width: 34px; text-align: center; color: var(--coral); font-weight: 900; }
+
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 99;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🏡 제로에너지 하우스 <small>교사용</small></div>
+    <nav id="nav" class="hidden">
+      <button data-tab="qr" class="on">📺 QR 대기화면</button>
+      <button data-tab="status">📊 진행 현황</button>
+      <button data-tab="rank">🏆 반별 랭킹</button>
+      <button data-tab="settings">📢 공지 · 설정</button>
+    </nav>
+    <div class="hdr-right">
+      <span id="conn-badge">🟡 확인 중</span>
+      <a href="index.html">🎓 학생 화면</a>
+      <button id="btn-logout" class="btn ghost small hidden" onclick="logoutTeacher()">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+  <div id="toast"></div>
+
+  <script>
+    const CFG = window.ZEH_CONFIG || {};
+    let currentTab = "qr";
+    let studentsData = [];
+    let roomMeta = { open: true, todos: {} };
+    let selectedClassFilter = "all";
+    let pollTimer = null;
+
+    function getDbUrl() {
+      const raw = CFG.databaseURL || localStorage.getItem("zeh4_db_url") || "";
+      return raw.trim().replace(/\/+$/, "");
+    }
+
+    function getStudentJoinUrl() {
+      let base = window.location.href.split("?")[0].split("#")[0];
+      if (base.endsWith("teacher.html")) base = base.replace(/teacher\.html$/, "index.html");
+      else if (base.endsWith("/")) base += "index.html";
+      else base += "/index.html";
+
+      // firebase-config.js에 없고 임시 저장만 된 경우 QR 링크에 자동 포함
+      const db = getDbUrl();
+      if (db && !CFG.databaseURL) {
+        return `${base}?db=${encodeURIComponent(db)}`;
+      }
+      return base;
+    }
+
+    function updateConnBadge() {
+      const el = document.getElementById("conn-badge");
+      if (getDbUrl()) {
+        el.innerHTML = `<span style="color:#16a34a;">● 클라우드 실시간 연결됨</span>`;
+      } else {
+        el.innerHTML = `<span style="color:#d97706;">● 이 기기 저장 모드</span>`;
+      }
+    }
+
+    // ===== 로그인 =====
+    function renderLockScreen() {
+      document.getElementById("nav").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("main").innerHTML = `
+        <div class="card lock-wrap">
+          <div style="font-size:2.4rem; margin-bottom:8px;">👩‍🏫</div>
+          <h2>교사 관리 페이지 로그인</h2>
+          <p class="hint" style="margin-bottom:14px;">기본 비밀번호는 <code>1234</code>이며, <code>firebase-config.js</code>에서 바꿀 수 있습니다.</p>
+          <input type="password" id="in-pw" placeholder="교사 비밀번호 입력" style="width:100%; margin-bottom:12px;" />
+          <button class="btn" style="width:100%; padding:12px;" onclick="tryLogin()">🔓 로그인</button>
+          <p id="pw-err" style="color:#dc2626; font-weight:800; font-size:0.84rem; margin-top:10px; min-height:20px;"></p>
+        </div>`;
+      const inp = document.getElementById("in-pw");
+      inp.focus();
+      inp.onkeydown = e => { if (e.key === "Enter") tryLogin(); };
+    }
+
+    function tryLogin() {
+      const pw = document.getElementById("in-pw").value;
+      const expected = String(CFG.teacherPassword || "1234");
+      if (pw === expected) {
+        sessionStorage.setItem("zeh4_t_auth", "1");
+        enterDashboard();
+      } else {
+        document.getElementById("pw-err").textContent = "❌ 비밀번호가 일치하지 않습니다.";
+      }
+    }
+
+    function logoutTeacher() {
+      sessionStorage.removeItem("zeh4_t_auth");
+      clearInterval(pollTimer);
+      renderLockScreen();
+    }
+
+    async function enterDashboard() {
+      document.getElementById("nav").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+      updateConnBadge();
+      await fetchAllData();
+      switchTab(currentTab);
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!document.hidden) {
+          await fetchAllData();
+          if (currentTab !== "settings") renderCurrentTab();
+        }
+      }, 15000);
+    }
+
+    // ===== 데이터 불러오기 / 저장 =====
+    async function fetchAllData() {
+      // 1) 로컬 기본 데이터
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem("zeh4_records") || "{}"); } catch (e) {}
+      let meta = null;
+      try { meta = JSON.parse(localStorage.getItem("zeh4_meta") || "null"); } catch (e) {}
+      if (meta) roomMeta = { open: meta.open !== false, todos: meta.todos || {} };
+
+      // 2) Firebase 연결 시 클라우드 우선
+      const db = getDbUrl();
+      if (db) {
+        try {
+          const [resS, resM] = await Promise.all([
+            fetch(`${db}/zeh4/students.json`),
+            fetch(`${db}/zeh4/meta.json`)
+          ]);
+          if (resS.ok) {
+            const d = await resS.json();
+            map = d || {};
+          }
+          if (resM.ok) {
+            const m = await resM.json();
+            if (m) roomMeta = { open: m.open !== false, todos: m.todos || {} };
+          }
+        } catch (e) { console.warn("클라우드 조회 실패:", e); }
+      }
+
+      studentsData = Object.values(map).sort((a, b) =>
+        (a.grade - b.grade) || (a.cls - b.cls) || (a.num - b.num)
+      );
+    }
+
+    async function saveRoomMeta() {
+      localStorage.setItem("zeh4_meta", JSON.stringify(roomMeta));
+      const db = getDbUrl();
+      if (db) {
+        try {
+          await fetch(`${db}/zeh4/meta.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(roomMeta)
+          });
+        } catch (e) { showToast("⚠️ 클라우드 저장 실패: 주소를 확인하세요."); }
+      }
+    }
+
+    async function deleteStudent(key, name) {
+      if (!confirm(`${name} 학생의 기록을 삭제할까요?`)) return;
+      const map = (() => { try { return JSON.parse(localStorage.getItem("zeh4_records") || "{}"); } catch (e) { return {}; } })();
+      delete map[key];
+      localStorage.setItem("zeh4_records", JSON.stringify(map));
+
+      const db = getDbUrl();
+      if (db) {
+        try { await fetch(`${db}/zeh4/students/${key}.json`, { method: "DELETE" }); } catch (e) {}
+      }
+      await fetchAllData();
+      renderCurrentTab();
+      showToast(`🗑️ ${name} 학생 기록을 삭제했습니다.`);
+    }
+
+    // ===== 탭 전환 =====
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (currentTab === "qr") renderQrTab();
+      else if (currentTab === "status") renderStatusTab();
+      else if (currentTab === "rank") renderRankTab();
+      else renderSettingsTab();
+    }
+
+    // ===== 탭 1: QR 대기화면 =====
+    function renderQrTab() {
+      const joinUrl = getStudentJoinUrl();
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&data=${encodeURIComponent(joinUrl)}`;
+      const online = studentsData.filter(s => Date.now() - (s.updatedAt || 0) < 5 * 60000).length;
+
+      document.getElementById("main").innerHTML = `
+        <div class="card row" style="justify-content:space-between;">
+          <div><strong>📺 교실 TV / 칠판용 대기 화면</strong> <span class="hint">· 전체 화면으로 띄워 학생들이 QR을 스캔하게 해주세요.</span></div>
+          <div class="row">
+            <button class="btn" onclick="openFullscreen('qr-stage')">⛶ 칠판 전체 화면</button>
+            <button class="btn ghost" onclick="copyText('${joinUrl}', '✅ 학생 입장 링크를 복사했습니다!')">🔗 링크 복사</button>
+            <button class="btn ${roomMeta.open ? "red" : "green"}" onclick="toggleRoomOpen()">${roomMeta.open ? "🔒 입장 닫기" : "🔓 입장 열기"}</button>
+          </div>
+        </div>
+
+        <div id="qr-stage" class="qr-stage">
+          <div style="font-size:1.05rem; font-weight:900; color:#047857; margin-bottom:6px;">🌱 중학교 STEAM 제로에너지 하우스 수업</div>
+          <h1 style="font-size:2.1rem; font-weight:900; color:#3f2e21;">🏡 ${CFG.roomTitle || "제로에너지 하우스 챌린지"}</h1>
+          <p style="font-size:1.02rem; font-weight:700; color:#5e4936; margin-top:6px;">
+            태블릿·스마트폰 카메라로 QR을 스캔하고 <strong>학년 · 반 · 번호 · 이름</strong>을 입력하세요!
+          </p>
+
+          <div class="qr-white">
+            <img src="${qrSrc}" alt="학생 입장 QR코드" />
+          </div>
+
+          <div><span class="url-pill">${joinUrl}</span></div>
+          <div style="font-size:1.05rem; font-weight:900; color:#14532d;">
+            현재 참여 학생 <strong>${studentsData.length}명</strong> (🟢 최근 접속 ${online}명) · 상태: ${roomMeta.open ? "🔓 입장 가능" : "🔒 입장 마감"}
+          </div>
+        </div>`;
+    }
+
+    // ===== 탭 2: 진행 현황 & 엑셀 =====
+    function renderStatusTab() {
+      const now = Date.now();
+      const online = studentsData.filter(s => now - (s.updatedAt || 0) < 5 * 60000).length;
+      const doneCnt = studentsData.filter(s => s.finished).length;
+      const avgW = studentsData.length ? Math.round(studentsData.reduce((a, s) => a + (s.totalSavedW || 0), 0) / studentsData.length) : 0;
+
+      const classList = [...new Set(studentsData.map(s => `${s.grade}-${s.cls}`))].sort();
+      const filtered = studentsData.filter(s => selectedClassFilter === "all" || `${s.grade}-${s.cls}` === selectedClassFilter);
+
+      document.getElementById("main").innerHTML = `
+        <div class="stats">
+          <div class="stat"><b>${studentsData.length}명</b><span>참여 학생</span></div>
+          <div class="stat"><b style="color:#16a34a;">${online}명</b><span>🟢 최근 5분 접속</span></div>
+          <div class="stat"><b style="color:#0284c7;">${avgW.toLocaleString()}W</b><span>평균 누적 절약</span></div>
+          <div class="stat"><b style="color:#ea580c;">${doneCnt}명</b><span>8턴 최종 완료</span></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div class="filters">
+              <button class="${selectedClassFilter === "all" ? "on" : ""}" onclick="setClassFilter('all')">전체 (${studentsData.length})</button>
+              ${classList.map(c => `<button class="${selectedClassFilter === c ? "on" : ""}" onclick="setClassFilter('${c}')">${c.replace("-", "학년 ")}반 (${studentsData.filter(s => `${s.grade}-${s.cls}` === c).length})</button>`).join("")}
+            </div>
+            <div class="row">
+              <button class="btn ghost small" onclick="manualRefresh()">🔄 새로고침</button>
+              <button class="btn ghost small" onclick="copyExcelTsv()">📋 엑셀 복사</button>
+              <button class="btn green small" onclick="downloadCsv()">⬇ CSV 저장</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>접속</th><th>학년-반</th><th>번호</th><th>이름</th><th>진행 턴</th><th>활동력</th>
+                  <th>미해결</th><th>턴당 순절약</th><th>누적 절약(W)</th><th>잔여 예산</th><th>최근 저장</th><th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.length ? filtered.map(s => {
+                  const isOn = now - (s.updatedAt || 0) < 5 * 60000;
+                  const netSign = (s.turnNetW || 0) >= 0 ? "+" : "";
+                  return `<tr>
+                    <td><span class="dot ${isOn ? "on" : ""}"></span></td>
+                    <td>${s.grade}-${s.cls}</td><td>${s.num}</td><td><strong>${s.name}</strong></td>
+                    <td>${s.finished ? "✅ 완료" : `${s.turn}/8턴`}</td>
+                    <td>${s.ap}/10</td>
+                    <td style="color:${s.unsolvedCount > 0 ? "#dc2626" : "#16a34a"};">${s.unsolvedCount}개</td>
+                    <td>${netSign}${s.turnNetW}W</td>
+                    <td style="color:${s.totalSavedW >= 0 ? "#15803d" : "#dc2626"}; font-size:0.96rem;"><strong>${(s.totalSavedW || 0).toLocaleString()}W</strong></td>
+                    <td>${(s.money || 0).toLocaleString()}만</td>
+                    <td style="color:var(--muted); font-size:0.8rem;">${fmtAgo(s.updatedAt)}</td>
+                    <td><button class="btn ghost small" onclick="deleteStudent('${s.key}','${s.name}')">🗑</button></td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="12" style="padding:28px; color:var(--muted);">아직 참여한 학생이 없습니다.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    // ===== 탭 3: 반별 에너지 절약 랭킹 (칠판 대항전) =====
+    function houseSvg(floors) {
+      const h = 42 + floors * 22;
+      let s = `<svg width="88" height="${h}" viewBox="0 0 90 ${h}">`;
+      for (let i = 0; i < floors; i++) {
+        const y = 40 + (floors - 1 - i) * 22;
+        s += `<rect x="12" y="${y}" width="66" height="22" fill="#fff5d6" stroke="#c08457" stroke-width="2.5"/>
+              <rect x="22" y="${y + 6}" width="12" height="10" rx="2" fill="#93c5fd"/>
+              <rect x="56" y="${y + 6}" width="12" height="10" rx="2" fill="#93c5fd"/>`;
+      }
+      return s + `<polygon points="5,41 45,8 85,41" fill="#ee8c59" stroke="#c25e2e" stroke-width="2.5"/></svg>`;
+    }
+
+    function renderRankTab() {
+      const classMap = {};
+      studentsData.forEach(s => {
+        const ck = `${s.grade}학년 ${s.cls}반`;
+        if (!classMap[ck]) classMap[ck] = { label: ck, sumW: 0, count: 0 };
+        classMap[ck].sumW += (s.totalSavedW || 0);
+        classMap[ck].count += 1;
+      });
+      const classRanks = Object.values(classMap).map(c => ({
+        ...c, avgW: Math.round(c.sumW / c.count)
+      })).sort((a, b) => b.avgW - a.avgW);
+      const maxAvg = Math.max(100, ...classRanks.map(c => c.avgW));
+
+      const classList = [...new Set(studentsData.map(s => `${s.grade}-${s.cls}`))].sort();
+      const topStudents = studentsData
+        .filter(s => selectedClassFilter === "all" || `${s.grade}-${s.cls}` === selectedClassFilter)
+        .slice().sort((a, b) => (b.totalSavedW - a.totalSavedW) || (b.money - a.money))
+        .slice(0, 15);
+
+      document.getElementById("main").innerHTML = `
+        <div class="card row" style="justify-content:space-between;">
+          <div class="filters">
+            <button class="${selectedClassFilter === "all" ? "on" : ""}" onclick="setClassFilter('all')">전체 학급</button>
+            ${classList.map(c => `<button class="${selectedClassFilter === c ? "on" : ""}" onclick="setClassFilter('${c}')">${c.replace("-", "학년 ")}반</button>`).join("")}
+          </div>
+          <div class="row">
+            <button class="btn ghost small" onclick="manualRefresh()">🔄 지금 갱신</button>
+            <button class="btn" onclick="openFullscreen('board-stage')">⛶ 칠판 전체 화면</button>
+          </div>
+        </div>
+
+        <div id="board-stage" class="board-stage">
+          <h2 style="text-align:center; font-size:1.65rem; margin-bottom:4px;">🏆 ${CFG.roomTitle || "제로에너지 하우스"} 에너지 절약 순위</h2>
+          <p class="hint" style="text-align:center; margin-bottom:16px;">반 평균 에너지 절약량이 400W 오를 때마다 우리 반 친환경 하우스가 1층씩 높아집니다!</p>
+
+          <div class="board-grid">
+            <div class="houses-arena">
+              ${classRanks.length ? classRanks.map((c, i) => {
+                const floors = Math.max(1, Math.min(8, 1 + Math.floor(Math.max(0, c.avgW) / 400)));
+                const pct = Math.max(5, Math.min(100, Math.round((Math.max(0, c.avgW) / maxAvg) * 100)));
+                return `<div class="h-col">
+                  <div style="font-size:1.5rem;">${["🥇","🥈","🥉"][i] || `${i + 1}위`}</div>
+                  ${houseSvg(floors)}
+                  <strong style="font-size:1.05rem;">${c.label}</strong>
+                  <span style="color:#15803d; font-weight:900;">평균 ${c.avgW.toLocaleString()}W</span>
+                  <small style="color:var(--muted);">${c.count}명 참여</small>
+                  <div class="h-bar"><i style="width:${pct}%"></i></div>
+                </div>`;
+              }).join("") : `<div style="margin:auto; color:var(--muted); font-weight:800;">학생들이 1턴을 마치면 반별 하우스가 여기에 표시됩니다.</div>`}
+            </div>
+
+            <div class="card" style="margin:0;">
+              <h3 style="margin-bottom:10px;">⚡ 개인 에너지 절약 TOP 15</h3>
+              ${topStudents.length ? topStudents.map((s, i) => `
+                <div class="top-row">
+                  <span class="top-rk">${["🥇","🥈","🥉"][i] || (i + 1)}</span>
+                  <span>${s.grade}-${s.cls} ${s.num}번 ${s.name}</span>
+                  <span style="margin-left:auto; color:${s.totalSavedW >= 0 ? "#15803d" : "#dc2626"};">${(s.totalSavedW || 0).toLocaleString()}W</span>
+                </div>`).join("") : `<p class="hint">아직 기록이 없습니다.</p>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ===== 탭 4: 반별 오늘 할 일 공지 & Firebase 설정 =====
+    function renderSettingsTab() {
+      const todos = roomMeta.todos || {};
+      const activeTodos = Object.entries(todos).filter(([, v]) => v);
+
+      document.getElementById("main").innerHTML = `
+        <div class="card">
+          <h2>📢 반별 '오늘 할 일' 공지 보내기</h2>
+          <p class="hint" style="margin-bottom:10px;">보낸 공지는 학생 게임 오른쪽 <strong>[지금 할 일]</strong> 카드 상단에 자동으로 표시됩니다.</p>
+          <div class="row" style="margin-bottom:10px;">
+            <select id="td-target">
+              <option value="all">전체 학급</option>
+              <option value="1-1">1학년 1반</option><option value="1-2">1학년 2반</option><option value="1-3">1학년 3반</option>
+              <option value="2-1">2학년 1반</option><option value="2-2">2학년 2반</option><option value="2-3">2학년 3반</option>
+              <option value="3-1">3학년 1반</option><option value="3-2">3학년 2반</option><option value="3-3">3학년 3반</option>
+            </select>
+            <input id="td-text" type="text" style="flex:1; min-width:240px;" placeholder="예: 오늘 목표! 수도 동파 해결하고 누적 1,000W 절약 달성하기" />
+            <button class="btn green" onclick="sendTodo()">📤 공지 보내기</button>
+          </div>
+          ${activeTodos.length ? activeTodos.map(([k, v]) => `
+            <div class="row" style="background:#fff9e6; padding:8px 12px; border-radius:10px; margin-top:6px; justify-content:space-between;">
+              <div><strong>[${k === "all" ? "전체" : k.replace("-", "학년 ") + "반"}]</strong> ${v}</div>
+              <button class="btn ghost small" onclick="clearTodo('${k}')">끄기</button>
+            </div>`).join("") : `<p class="hint">현재 게시 중인 공지가 없습니다.</p>`}
+        </div>
+
+        <div class="card">
+          <h2>☁️ 실시간 랭킹 연결 (Firebase Realtime Database)</h2>
+          <p class="hint" style="margin-bottom:10px;">
+            영구 적용하려면 <code>firebase-config.js</code>의 <code>databaseURL</code>에 주소를 적는 것이 가장 좋습니다.
+            아래에 입력해 바로 테스트할 수도 있습니다.
+          </p>
+          <div class="row" style="margin-bottom:12px;">
+            <input id="in-db-url" type="url" style="flex:1; min-width:260px;" value="${getDbUrl()}" placeholder="https://프로젝트명-default-rtdb.firebaseio.com" />
+            <button class="btn" onclick="saveDbUrlTemp()">💾 연결 저장</button>
+            <button class="btn red ghost" onclick="resetAllRecords()">🗑️ 전체 학생 기록 초기화</button>
+          </div>
+          <div style="background:#f8f6fc; padding:12px 14px; border-radius:12px; font-size:0.84rem; line-height:1.65;">
+            <strong>📌 2분 만에 무료 Firebase 실시간 DB 만들기:</strong><br>
+            1. <a href="https://console.firebase.google.com" target="_blank">Firebase 콘솔</a> 접속 → 프로젝트 만들기<br>
+            2. 왼쪽 메뉴 <strong>빌드 → Realtime Database → 데이터베이스 만들기</strong> 클릭 (보안 규칙: <strong>테스트 모드</strong> 선택)<br>
+            3. 상단에 생성된 <code>https://...firebaseio.com</code> 주소를 복사해 <code>firebase-config.js</code>의 <code>databaseURL</code>에 붙여넣기!
+          </div>
+        </div>`;
+    }
+
+    // ===== 액션 함수들 =====
+    function setClassFilter(c) { selectedClassFilter = c; renderCurrentTab(); }
+    async function manualRefresh() { await fetchAllData(); renderCurrentTab(); showToast("🔄 최신 데이터를 불러왔습니다."); }
+
+    async function toggleRoomOpen() {
+      roomMeta.open = !roomMeta.open;
+      await saveRoomMeta();
+      renderCurrentTab();
+      showToast(roomMeta.open ? "🔓 학생 입장을 열었습니다." : "🔒 학생 입장을 닫았습니다.");
+    }
+
+    async function sendTodo() {
+      const t = document.getElementById("td-target").value;
+      const txt = document.getElementById("td-text").value.trim();
+      if (!txt) { showToast("공지 내용을 입력해 주세요!"); return; }
+      roomMeta.todos = roomMeta.todos || {};
+      roomMeta.todos[t] = txt;
+      await saveRoomMeta();
+      renderCurrentTab();
+      showToast("📢 학생 화면에 공지를 보냈습니다!");
+    }
+
+    async function clearTodo(k) {
+      if (roomMeta.todos) delete roomMeta.todos[k];
+      await saveRoomMeta();
+      renderCurrentTab();
+      showToast("공지를 내렸습니다.");
+    }
+
+    async function saveDbUrlTemp() {
+      const val = document.getElementById("in-db-url").value.trim();
+      if (val) localStorage.setItem("zeh4_db_url", val);
+      else localStorage.removeItem("zeh4_db_url");
+      updateConnBadge();
+      await fetchAllData();
+      showToast(val ? "🟢 실시간 클라우드 주소를 저장했습니다!" : "기기 저장 모드로 전환했습니다.");
+    }
+
+    async function resetAllRecords() {
+      if (!confirm("모든 학생의 에너지 절약 기록을 초기화할까요? 되돌릴 수 없습니다.")) return;
+      localStorage.removeItem("zeh4_records");
+      const db = getDbUrl();
+      if (db) { try { await fetch(`${db}/zeh4/students.json`, { method: "DELETE" }); } catch (e) {} }
+      await fetchAllData();
+      renderCurrentTab();
+      showToast("🗑️ 모든 학생 기록을 초기화했습니다.");
+    }
+
+    function buildExportRows() {
+      const header = ["학년", "반", "번호", "이름", "진행턴", "완료여부", "남은활동력", "미해결결함", "턴당순절약(W)", "누적에너지절약(W)", "잔여예산(만원)"];
+      const rows = studentsData.map(s => [
+        s.grade, s.cls, s.num, s.name, s.turn, s.finished ? "완료" : "진행중",
+        s.ap, s.unsolvedCount, s.turnNetW, s.totalSavedW, s.money
+      ]);
+      return [header, ...rows];
+    }
+
+    function copyExcelTsv() {
+      const text = buildExportRows().map(r => r.join("\t")).join("\n");
+      copyText(text, "📋 표를 복사했습니다! 엑셀이나 구글 시트에 바로 붙여넣기(Ctrl+V) 하세요.");
+    }
+
+    function downloadCsv() {
+      const csv = "\uFEFF" + buildExportRows().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `제로에너지하우스_절약현황.csv`;
+      a.click();
+    }
+
+    function openFullscreen(id) {
+      const el = document.getElementById(id);
+      if (el && el.requestFullscreen) el.requestFullscreen().catch(() => showToast("전체 화면을 지원하지 않는 브라우저입니다."));
+    }
+
+    function copyText(txt, msg) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => prompt("복사하세요:", txt));
+    }
+
+    function fmtAgo(ts) {
+      if (!ts) return "-";
+      const sec = Math.floor((Date.now() - ts) / 1000);
+      if (sec < 60) return "방금";
+      if (sec < 3600) return `${Math.floor(sec / 60)}분 전`;
+      return `${Math.floor(sec / 3600)}시간 전`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    document.querySelectorAll("#nav button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    if (sessionStorage.getItem("zeh4_t_auth") === "1") enterDashboard();
+    else { updateConnBadge(); renderLockScreen(); }
+  </script>
+</body>
+</html>
