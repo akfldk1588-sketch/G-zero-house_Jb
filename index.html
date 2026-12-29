@@ -2,540 +2,837 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>나만의 제로에너지 하우스 빌더</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>제로에너지 하우스 빌더</title>
   <style>
     :root {
-      --bg: #f0f7f4;
-      --card: #ffffff;
-      --primary: #1b8a5a;
-      --primary-dark: #136843;
-      --accent: #f59e0b;
-      --danger: #dc2626;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1e3db;
+      --sky-top: #c8f1f7;
+      --sky-bottom: #e2f9f5;
+      --hill-back: #b6ea9f;
+      --hill-front: #95dd86;
+      --card-bg: #fffdf4;
+      --card-border: #dfc392;
+      --mint-header: #65c29f;
+      --roof-coral: #ee8c59;
+      --roof-shadow: #d97542;
+      --house-wall: #a87b51;
+      --house-border: #89603b;
+      --room-bg: #bd9066;
+      --room-hover: #c99d73;
+      --room-done: #7ec495;
+      --door-bg: #f1b88e;
+      --text-dark: #4b382a;
+      --text-muted: #7f6a58;
+      --danger: #e5484d;
+      --danger-soft: #ffe5e5;
+      --save-blue: #0284c7;
+      --save-green: #15803d;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-family: "Pretendard", "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 68%, var(--hill-front) 68%, var(--hill-front) 100%);
+      color: var(--text-dark);
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .container {
-      max-width: 1120px;
+    .hidden { display: none !important; }
+
+    /* 공통 배경 (구름 + 초록 언덕) */
+    .scenery-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      height: 38px;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 140px; top: 44px; left: 10%; }
+    .cloud-1::before { width: 54px; height: 54px; top: -22px; left: 22px; }
+    .cloud-1::after { width: 42px; height: 42px; top: -14px; right: 24px; }
+
+    .cloud-2 { width: 170px; top: 88px; right: 16%; opacity: 0.78; }
+    .cloud-2::before { width: 64px; height: 64px; top: -26px; left: 32px; }
+    .cloud-2::after { width: 48px; height: 48px; top: -18px; right: 28px; }
+
+    .hill-layer-1 {
+      position: absolute;
+      bottom: 44px;
+      left: -10%;
+      width: 65%;
+      height: 220px;
+      background: var(--hill-back);
+      border-radius: 50% 50% 0 0;
+    }
+    .hill-layer-2 {
+      position: absolute;
+      bottom: 36px;
+      right: -12%;
+      width: 72%;
+      height: 250px;
+      background: #a5e392;
+      border-radius: 50% 50% 0 0;
+    }
+    .lawn-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 155px;
+      background: var(--hill-front);
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-mint {
+      background: linear-gradient(180deg, #6bd0a9, #4eb890);
+      color: #fff;
+      box-shadow: 0 3px 0 #379270;
+    }
+    .btn-coral {
+      background: linear-gradient(180deg, #f39562, #e0763f);
+      color: #fff;
+      box-shadow: 0 3px 0 #b85828;
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, #f16166, #dc3b42);
+      color: #fff;
+      box-shadow: 0 3px 0 #a8242a;
+    }
+    .btn-cream {
+      background: #fffdf4;
+      color: var(--text-dark);
+      border: 2px solid var(--card-border);
+    }
+
+    /* 파스텔 카드 공통 */
+    .cozy-card {
+      background: var(--card-bg);
+      border: 4px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(75, 56, 42, 0.12);
+      overflow: hidden;
+    }
+    .cozy-card-header {
+      background: var(--mint-header);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.96rem;
+      padding: 9px 14px;
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+    .cozy-card-body {
+      padding: 14px;
+    }
+
+    /* ================= 1. 대기 화면 (교사용 로비 + QR) ================= */
+    #view-lobby {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: 24px 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lobby-grid {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+    }
+
+    .qr-frame {
+      background: #fff;
+      border: 3px dashed #82cfa9;
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .qr-frame img {
+      width: 200px;
+      height: 200px;
+      display: block;
+      margin: 0 auto 8px;
+      border-radius: 10px;
+    }
+    .qr-url-box {
+      font-size: 0.76rem;
+      color: #2f7d5d;
+      background: #eefaf4;
+      padding: 6px 10px;
+      border-radius: 10px;
+      word-break: break-all;
+    }
+
+    /* ================= 2. 학생 입장 화면 ================= */
+    #view-login {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 430px;
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2.5px solid #e2cca2;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--mint-header);
+    }
+
+    /* ================= 3. 메인 하우스 게임 화면 (도담하우스 레이아웃) ================= */
+    #view-game {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding: 14px 16px 86px;
+      max-width: 1320px;
       margin: 0 auto;
     }
 
-    header {
-      background: linear-gradient(135deg, #166534, #1b8a5a);
-      color: #fff;
-      padding: 20px 24px;
-      border-radius: 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 6px 18px rgba(22, 101, 52, 0.16);
-    }
-
-    header h1 {
-      font-size: 1.45rem;
-      font-weight: 800;
-    }
-
-    header p {
-      font-size: 0.92rem;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-
-    .budget-box {
-      background: rgba(255, 255, 255, 0.16);
-      padding: 10px 16px;
-      border-radius: 12px;
-      min-width: 240px;
-    }
-
-    .budget-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .budget-bar-bg {
-      background: rgba(255, 255, 255, 0.3);
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .budget-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #fde047;
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-
-    .budget-bar-fill.over {
-      background: #ff4d4f;
-    }
-
-    .main-grid {
+    .game-stage {
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 18px;
+      grid-template-columns: 205px 1fr 220px;
+      gap: 16px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
-      .main-grid {
+    @media (max-width: 1020px) {
+      .game-stage {
+        grid-template-columns: 1fr;
+      }
+      .side-left, .side-right {
+        display: grid;
         grid-template-columns: 1fr;
       }
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    }
-
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e6f4ee;
-      color: var(--primary-dark);
-    }
-
-    .badge.active-tag {
-      background: #fef3c7;
-      color: #b45309;
-    }
-
-    /* 집 시각화 영역 */
-    .scene-wrapper {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #cfe3d8;
-      margin-bottom: 14px;
-    }
-
-    #house-svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .scene-overlay-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(255, 255, 255, 0.88);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #1f2937;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-
-    .season-indicator {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(17, 24, 39, 0.78);
-      color: #fff;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    /* 요약 지표 */
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-box {
-      background: #f8fbf9;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .stat-value {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-top: 2px;
-      color: var(--text);
-    }
-
-    /* 버튼 영역 */
-    .action-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-dark);
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
-    .btn-primary:disabled {
-      background: #9ca3af;
-      cursor: not-allowed;
-    }
-
-    .btn-reset {
-      background: #eef2f1;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      padding: 14px 16px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-reset:hover {
-      background: #e5e7eb;
-    }
-
-    .warning-text {
-      color: var(--danger);
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-top: 8px;
-      text-align: center;
-      display: none;
-    }
-
-    /* 옵션 선택 패널 */
-    .option-group {
-      margin-bottom: 16px;
-    }
-
-    .option-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .option-group-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #374151;
-    }
-
-    .option-buttons {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-    }
-
-    .opt-btn {
-      border: 2px solid #e5e7eb;
-      background: #fff;
-      border-radius: 11px;
-      padding: 9px 8px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .opt-btn:hover {
-      border-color: #86efac;
-      background: #f7fdf9;
-    }
-
-    .opt-btn.selected {
-      border-color: var(--primary);
-      background: #ecfdf5;
-      box-shadow: 0 0 0 2px rgba(27, 138, 90, 0.12);
-    }
-
-    .opt-name {
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #111827;
-      display: block;
-    }
-
-    .opt-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 3px;
-      display: block;
-    }
-
-    .opt-cost {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-top: 4px;
-      display: block;
-    }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 16px 0;
-    }
-
-    /* 시뮬레이션 결과 패널 */
-    .result-panel {
-      margin-top: 18px;
-      display: none;
-    }
-
-    .result-panel.show {
-      display: block;
-      animation: fadeIn 0.35s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .season-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 640px) {
-      .season-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .season-card {
-      background: #f9fafb;
-      border: 2px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 12px 10px;
-      text-align: center;
-      opacity: 0.35;
-      transition: all 0.3s ease;
-    }
-
-    .season-card.active {
-      opacity: 1;
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    .season-name {
-      font-size: 0.92rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .mini-bars {
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      gap: 12px;
-      height: 82px;
-      margin-bottom: 8px;
-    }
-
-    .bar-col {
+    /* 왼쪽: 내 정보 카드 */
+    .mascot-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 34px;
+      margin-bottom: 10px;
     }
-
-    .bar-fill {
-      width: 24px;
-      border-radius: 6px 6px 0 0;
-      transition: height 0.45s ease;
-      height: 0px;
+    .student-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      margin-top: 4px;
     }
-
-    .bar-consume {
-      background: #ef4444;
-    }
-
-    .bar-produce {
-      background: #10b981;
-    }
-
-    .bar-val {
-      font-size: 0.7rem;
+    .student-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
       font-weight: 700;
+    }
+    .turn-pill {
+      background: #f58c38;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin: 8px 0 10px;
+      display: inline-block;
+    }
+    .info-stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .info-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f3e2;
+      padding: 6px 9px;
+      border-radius: 10px;
+    }
+    .info-stat-row.ap-row {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
+    .info-stat-row.loss-row {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .info-stat-row.save-row {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* 중앙 상단: 4개 퀵 메뉴 아이콘 카드 */
+    .top-quick-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .quick-tile {
+      position: relative;
+      width: 118px;
+      background: #fffdf8;
+      border-radius: 18px;
+      padding: 10px 8px 9px;
+      text-align: center;
+      cursor: pointer;
+      border: 3.5px solid #f5b942;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.14s;
+    }
+    .quick-tile:hover { transform: translateY(-3px); }
+    .quick-tile.t-passive { border-color: #f3b53e; }
+    .quick-tile.t-active { border-color: #b088f9; }
+    .quick-tile.t-crisis { border-color: #ef6c6c; }
+    .quick-tile.t-rank { border-color: #ec4899; }
+
+    .quick-badge {
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      background: #fff;
+      border: 2px solid #94a3b8;
+      color: #475569;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .quick-tile.t-crisis .quick-badge.alert {
+      background: #ef4444;
+      border-color: #b91c1c;
+      color: #fff;
+      animation: bounceBadge 1.4s infinite;
+    }
+    @keyframes bounceBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .quick-icon {
+      font-size: 2rem;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .quick-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    /* 중앙 메인: 도담하우스 스타일 큰 집 + 내부 9칸 구역 보드 */
+    .house-stage-wrap {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .house-roof-area {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      margin-bottom: -4px;
+    }
+    .house-roof-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.08));
+    }
+    .roof-title-overlay {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #fff;
+      font-size: 1.28rem;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(130, 52, 16, 0.35);
+      pointer-events: none;
+    }
+
+    .house-body {
+      background: var(--house-wall);
+      border: 5px solid var(--house-border);
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      padding: 16px;
+      box-shadow: 0 14px 28px rgba(75, 56, 42, 0.22);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .room-card {
+      background: var(--room-bg);
+      border-radius: 16px;
+      padding: 12px 11px;
+      min-height: 112px;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.14s, background 0.18s;
+      text-align: left;
+    }
+    .room-card:hover {
+      transform: translateY(-3px);
+      background: var(--room-hover);
+    }
+    .room-card.lv1 {
+      background: #6ea986;
+      border-color: #a8e4be;
+    }
+    .room-card.lv2 {
+      background: #4e9a76;
+      border-color: #fde68a;
+    }
+    .room-card.has-problem {
+      border-color: #ff9c9c;
+      box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.5);
+    }
+
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      opacity: 0.92;
+      margin-bottom: 4px;
+    }
+    .room-tag {
+      background: rgba(0, 0, 0, 0.18);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .room-title {
+      font-size: 0.94rem;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 5px;
+    }
+    .room-status-pill {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+    }
+    .room-status-pill.loss {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .room-status-pill.save {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .room-status-pill.idle {
+      background: rgba(255,255,255,0.2);
+      color: #fff9e6;
+    }
+    .room-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .room-stars { color: #fde047; letter-spacing: 1px; }
+
+    /* 9번째 칸: 아치형 현관 (긴급 문제/설비실) */
+    .door-card {
+      background: var(--door-bg);
+      color: #6b3d1e;
+      border-radius: 90px 90px 16px 16px;
+      min-height: 112px;
+      padding: 16px 12px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 3px solid #e19d6d;
+      transition: transform 0.14s;
+    }
+    .door-card:hover { transform: translateY(-3px); }
+    .door-card.crisis-active {
+      background: #ffd9d9;
+      border-color: #e5484d;
+      color: #991b1b;
+      animation: doorPulse 1.6s infinite;
+    }
+    @keyframes doorPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); }
+    }
+
+    /* 잔디 위 귀여운 빨간 우체통 */
+    .mailbox-widget {
+      position: absolute;
+      left: -86px;
+      bottom: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    .mailbox-widget:hover { transform: scale(1.06); }
+    @media (max-width: 1140px) {
+      .mailbox-widget { display: none; }
+    }
+    .mailbox-label {
+      background: #fff;
+      border: 2px solid #f4a4a8;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #5c4033;
+      margin-top: -6px;
+      display: inline-block;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+    }
+
+    /* 오른쪽: 지금 할 일 카드 */
+    .todo-icon {
+      font-size: 2.2rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .todo-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .todo-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .crisis-alert-box {
+      background: #ffe8e8;
+      border: 2px solid #f87171;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .crisis-alert-box strong {
+      display: block;
+      font-size: 0.84rem;
+      color: #b91c1c;
       margin-bottom: 3px;
     }
-
-    .bar-lbl {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 3px;
+    .crisis-alert-box span {
+      display: block;
+      font-size: 0.76rem;
+      color: #7f1d1d;
+      margin-bottom: 8px;
     }
 
-    .final-grade-box {
-      background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-      border: 2px solid #86efac;
-      border-radius: 14px;
-      padding: 18px;
+    /* 하단 고정 도크 바 */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fffef8;
+      border-top: 3px solid #e6d6b5;
+      padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
     }
-
-    .grade-badge {
-      background: var(--primary);
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dock-lv {
+      background: #f58c38;
       color: #fff;
-      padding: 12px 20px;
-      border-radius: 14px;
-      text-align: center;
-      min-width: 145px;
-    }
-
-    .grade-badge.fail {
-      background: #6b7280;
-    }
-
-    .grade-title {
-      font-size: 1.35rem;
       font-weight: 900;
+      font-size: 0.82rem;
+      padding: 6px 11px;
+      border-radius: 12px;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .dock-meter {
+      background: #fef3c7;
+      border: 1.5px solid #f5d08a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #7c4a12;
+    }
+    .dock-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dock-btn {
+      width: 52px;
+      height: 46px;
+      background: #fffdf4;
+      border: 2px solid #d5e6d2;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      transition: transform 0.1s, background 0.15s;
+    }
+    .dock-btn:hover { background: #eef9f1; transform: translateY(-2px); }
+    .dock-btn span.ico { font-size: 1.15rem; line-height: 1.1; }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(52, 38, 28, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fffdf6;
+      border: 4px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      background: var(--mint-header);
+      color: #fff;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head.danger-head { background: #e55353; }
+    .modal-head h3 { font-size: 1.1rem; font-weight: 900; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .modal-body { padding: 18px; }
+
+    /* 모달 내부 상세 스펙 카드 */
+    .spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 5px 9px;
+      border-radius: 9px;
+    }
+    .chip-ap { background: #fef3c7; color: #92400e; }
+    .chip-cost { background: #ffedd5; color: #c2410c; }
+    .chip-money { background: #e0f2fe; color: #0369a1; }
+    .chip-watt { background: #dcfce7; color: #166534; }
+    .chip-loss { background: #fee2e2; color: #b91c1c; }
+
+    .item-box {
+      background: #fff;
+      border: 2.5px solid #ead7b7;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .item-box.danger-box {
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+    .item-box.done-box {
+      border-color: #86efac;
+      background: #f0fdf4;
     }
 
-    .grade-rate {
-      font-size: 0.9rem;
-      opacity: 0.95;
-      margin-top: 2px;
+    /* 랭킹 테이블 */
+    .rank-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-
-    .grade-details {
-      flex: 1;
-      min-width: 220px;
+    .rank-filters select {
+      padding: 7px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 10px;
+      font-weight: 800;
+      background: #fff;
+      color: var(--text-dark);
     }
-
-    .grade-details h3 {
-      font-size: 1.05rem;
-      margin-bottom: 6px;
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
     }
+    .rank-table th {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 2px solid #ead7b7;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+    .rank-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid #f4ead7;
+      font-weight: 800;
+    }
+    .rank-table tr.me-row { background: #e6faef; }
 
-    .grade-details p {
-      font-size: 0.9rem;
-      color: #374151;
+    /* 토스트 */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #3f2e21;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 250;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>🏡 나만의 제로에너지 하우스 빌더</h1>
-        <p>5,000만 원 예산 안에서 패시브·액티브 기술을 조합해 ZEB 1등급(자립률 100% 이상)에 도전하세요!</p>
-      </div>
-      <div class="budget-box">
-        <div class="budget-top">
-          <span>사용 예산</span>
-          <span id="budget-text">0 / 5,000만 원</span>
-        </div>
-        <div class="budget-bar-bg">
-          <div id="budget-bar" class="budget-bar-fill"></div>
-        </div>
-      </div>
-    </header>
 
-    <div class="main-grid">
-      <!-- 왼쪽: 실시간 집 그래픽 & 실행 버튼 -->
-      <div class="card">
-        <div class="section-title">
-          <span>🏠 나의 건축 설계도</span>
-          <span class="badge" id="design-status">설계 중</span>
-        </div>
+  <!-- 포근한 파스텔 배경 -->
+  <div class="scenery-bg">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill-layer-1"></div>
+    <div class="hill-layer-2"></div>
+    <div class="lawn-floor"></div>
+  </div>
 
-        <div class="scene-wrapper">
-          <div class="scene-overlay-badge" id="orientation-badge">🧭 북향 (기본)</div>
-          <div class="season-indicator" id="season-badge">🌤️ 설계 모드</div>
-
-          <!-- 실시간 변화하는 SVG 집 일러스트 -->
-          <svg id="house-svg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg">
-            <!-- 하늘 배경 -->
-            <rect id="sky-bg" x="0" y="0" width="520" height="245" fill="#bae6fd" />
-            <!-- 태양 -->
-            <g id="sun-group" transform="translate(440, 58)">
-              <circle r="24" fill="#fde047" />
-              <circle r="31" fill="#fde047" opacity="0.28" />
-            </g>
-            <!-- 구름 -->
-            <g fill="#ffffff" opacity="0.82">
-              <ellipse cx="95" cy="58" rx="30" ry="14" />
-              <ellipse cx="118" cy="52" rx="22" ry="13" />
-              <ellipse cx="330" cy="48" rx="26" ry="11" />
-            </g>
-            <!-- 계절 효과(벚꽃/눈 등) -->
-            <g id="weather-particles"></g>
-
-            <!-- 땅과 잔디 -->
-            <rect id="ground-grass" x="0" y="235" width="520" height="22" fill="#4ade80" />
-            <rect x="0" y="255" width="520" height="65" fill="#92623a" />
-
-            <!-- 지열 히트펌프 (땅속 파이프) -->
-            <g id="geothermal-group" style="display:none;">
-              <rect x="372" y="212" width="32" height="28" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="2" />
-              <text x="388" y="230" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">지열</text>
-              <path d="M 380 240 L 380 298 L 430 298 L 430 265 L 470 265 L 470 298 L 396 298 L 396 240"
-                    fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M 380 240 L 380 298 L 430 298 L 430
+  <!-- ==================== 1. 교사용 대기 화면 (QR + 에너지 절약 랭킹) ==================== -->
+  <section id="view-lobby">
+    <div class="lobby-grid">
+      <!--
