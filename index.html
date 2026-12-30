@@ -13,7 +13,6 @@
       --ink: #1e293b;
       --muted: #64748b;
       --primary: #0f9d74;
-      --primary-dark: #0a7b5a;
       --blue: #0284c7;
       --amber: #d97706;
       --danger: #dc2626;
@@ -40,6 +39,7 @@
     .btn {
       border: none; border-radius: 12px; padding: 10px 15px; font-weight: 800; font-size: 0.9rem;
       cursor: pointer; transition: transform .12s, filter .15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      touch-action: manipulation;
     }
     .btn:active:not(:disabled) { transform: scale(.97); }
     .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -101,9 +101,7 @@
     @media (max-width: 1020px) { .top-hud { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .top-hud { grid-template-columns: 1fr; } }
 
-    .hud-box {
-      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 8px 12px;
-    }
+    .hud-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 8px 12px; }
     .hud-student { display: flex; align-items: center; gap: 10px; }
     .hud-avatar {
       width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #d1fae5, #bae6fd);
@@ -131,71 +129,54 @@
     .money-num { font-size: 1.18rem; font-weight: 900; color: #166534; }
     .money-sub { font-size: 0.75rem; font-weight: 800; color: #15803d; margin-top: 2px; }
 
-    /* ================= 3. 좌우 분할 메인 워크스페이스 (집 그림 + 제어 보드 한눈에) ================= */
+    /* ================= 3. 좌우 분할 워크스페이스 ================= */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(420px, 1.08fr) minmax(380px, 1fr);
+      grid-template-columns: minmax(440px, 1.12fr) minmax(370px, 1fr);
       gap: 14px;
       align-items: start;
     }
-    @media (max-width: 1040px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1040px) { .workspace { grid-template-columns: 1fr; } }
 
-    .left-sticky {
-      position: sticky;
-      top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .left-sticky { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
     @media (max-width: 1040px) { .left-sticky { position: static; } }
 
-    /* 세련된 단면 하우스 인포그래픽 카드 */
     .house-card-head {
-      background: linear-gradient(90deg, #0f172a, #1e3a5f);
+      background: linear-gradient(90deg, #1e293b, #334155);
       color: #fff;
-      padding: 10px 15px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
-    .house-card-head h2 { font-size: 0.98rem; font-weight: 900; }
-    .v-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .v-pill { font-size: 0.76rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
+    .house-card-head h2 { font-size: 0.96rem; font-weight: 900; }
+    .v-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .v-pill { font-size: 0.75rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; }
     .v-pill.gain { background: #10b981; color: #fff; }
     .v-pill.loss { background: #ef4444; color: #fff; }
-
-    .svg-wrap {
-      width: 100%;
-      background: #e8f6fd;
-      padding: 4px;
+    .label-toggle-btn {
+      background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.3);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.73rem; font-weight: 800; cursor: pointer;
     }
-    #house-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+    .label-toggle-btn.on { background: #38bdf8; border-color: #7dd3fc; color: #0f172a; }
 
-    /* SVG 애니메이션 (중심점 고정으로 잘림·이탈 원천 방지) */
+    .svg-wrap { width: 100%; background: #ffffff; }
+    #house-svg { width: 100%; height: auto; display: block; }
+
+    /* SVG 애니메이션 (회전 중심 완벽 고정) */
     @keyframes spinCenter { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spin-hub { transform-origin: 0px 0px; animation: spinCenter 2.4s linear infinite; }
-    .spin-fan { transform-origin: 0px 0px; animation: spinCenter 1.5s linear infinite; }
-    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
-    .energy-flow { stroke-dasharray: 8 6; animation: dashFlow 1.1s linear infinite; }
-    @keyframes pulseSoft { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+    .spin-hub { transform-origin: 0px 0px; animation: spinCenter 2.8s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .energy-flow { stroke-dasharray: 7 5; animation: dashFlow 1.2s linear infinite; }
+    @keyframes pulseSoft { 0%,100% { opacity: 1; } 50% { opacity: .68; } }
     .pulse-soft { animation: pulseSoft 1.6s ease-in-out infinite; }
-    .svg-hotspot { cursor: pointer; transition: opacity .15s; }
-    .svg-hotspot:hover { opacity: .82; }
+    .svg-hotspot { cursor: pointer; transition: filter .15s; }
+    .svg-hotspot:hover { filter: brightness(1.06); }
 
-    /* 하우스 아래 요약 액션 & 미니게임 바 */
-    .bottom-left-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 12px;
-    }
+    /* 하우스 아래 액션 & 충전소 */
+    .bottom-left-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .bottom-left-grid { grid-template-columns: 1fr; } }
 
     .action-card { padding: 13px 14px; }
@@ -204,7 +185,6 @@
       padding: 8px 10px; font-size: 0.8rem; margin-bottom: 10px; line-height: 1.4;
     }
     .notice-banner strong { color: #92400e; display: block; margin-bottom: 2px; }
-
     .income-box {
       background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px;
       padding: 9px 11px; font-size: 0.8rem; font-weight: 800; color: #166534;
@@ -215,9 +195,7 @@
       padding: 13px 14px;
       background: linear-gradient(180deg, #faf5ff, #ffffff);
       border-color: #ddd6fe;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .mg-status {
       font-size: 0.78rem; font-weight: 900; text-align: center;
@@ -226,56 +204,34 @@
     }
     .mg-status.cool { background: #f1f5f9; color: #64748b; }
 
-    /* ================= 4. 오른쪽 9칸 제어 보드 (세련된 카드 + 큰 활동력/비용) ================= */
+    /* ================= 4. 오른쪽 9칸 시공 보드 ================= */
     .board-panel {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 14px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
     .board-head {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1.5px solid #eef2f6;
     }
-    .board-head h3 { font-size: 1rem; font-weight: 900; color: var(--ink); }
+    .board-head h3 { font-size: 1rem; font-weight: 900; }
 
-    .rooms-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 1220px) and (min-width: 1041px) {
-      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .rooms-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 440px) {
-      .rooms-grid { grid-template-columns: 1fr; }
-    }
+    .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 1240px) and (min-width: 1041px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .rooms-grid { grid-template-columns: 1fr; } }
 
     .zone-card {
-      background: #f8fafc;
-      border: 2px solid #dbe6ee;
-      border-radius: 16px;
-      padding: 11px 10px;
-      min-height: 152px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-      transition: transform .13s, box-shadow .15s, border-color .15s;
-      color: var(--ink);
+      background: #f8fafc; border: 2px solid #dbe6ee; border-radius: 16px; padding: 11px 10px;
+      min-height: 152px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: left; transition: transform .13s, box-shadow .15s, border-color .15s; color: var(--ink);
     }
-    .zone-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); border-color: #38bdf8; }
+    .zone-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(15,23,42,.08); border-color: #38bdf8; }
     .zone-card.has-problem { background: #fff7f7; border-color: #fca5a5; }
     .zone-card.lv1 { background: #f0fdf7; border-color: #6ee7b7; }
     .zone-card.lv2 { background: #ecfdf5; border-color: #10b981; box-shadow: inset 0 0 0 1px #10b981; }
 
     .zc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .zc-tag { font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+    .zc-tag { font-size: 0.7rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
     .zc-tag.passive { background: #dbeafe; color: #1d4ed8; }
     .zc-tag.active { background: #fef3c7; color: #b45309; }
     .zc-stars { color: #f59e0b; font-size: 0.9rem; letter-spacing: 1px; }
@@ -289,7 +245,6 @@
     .zc-status.save { background: #dcfce7; color: #15803d; }
     .zc-status.idle { background: #e2e8f0; color: #475569; }
 
-    /* 요청 1·2: 큼직하고 선명한 활동력 & 예산 비용 배지 */
     .cost-strip { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; }
     .cost-pill {
       font-size: 0.85rem; font-weight: 900; padding: 5px 8px; border-radius: 9px;
@@ -301,23 +256,17 @@
     .cost-pill.m-no { background: #ffedd5; color: #9a3412; border: 1.5px solid #fdba74; }
     .cost-pill.maxed { background: #10b981; color: #fff; width: 100%; justify-content: center; }
 
-    /* 9번째 칸: 돌발 문제 긴급 대응 카드 */
     .crisis-card {
       background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 16px; padding: 12px 10px;
       min-height: 152px; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; gap: 6px;
-      transition: transform .13s;
+      align-items: center; justify-content: center; text-align: center; gap: 6px; transition: transform .13s;
     }
     .crisis-card:hover { transform: translateY(-3px); }
     .crisis-card.active {
-      background: linear-gradient(180deg, #fff1f2, #ffe4e6);
-      border: 2.5px solid #ef4444;
+      background: linear-gradient(180deg, #fff1f2, #ffe4e6); border: 2.5px solid #ef4444;
       animation: crisisGlow 1.6s infinite;
     }
-    @keyframes crisisGlow {
-      0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.35); }
-      50% { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
-    }
+    @keyframes crisisGlow { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)} 50%{box-shadow:0 0 0 7px rgba(239,68,68,0)} }
 
     /* 하단 도크 */
     .dock {
@@ -337,13 +286,13 @@
     .dock-btn:hover { background: #ecfdf5; border-color: var(--primary); }
     .dock-btn .ico { font-size: 1.1rem; line-height: 1.1; }
 
-    /* ================= 5. 모달 / 기술 퀴즈 / 튜토리얼 / 미니게임 ================= */
+    /* ================= 5. 모달 / 퀴즈 / 미니게임 ================= */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, .62);
       display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 120;
     }
     .modal-card {
-      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
       background: #fff; border-radius: 22px; border: 2px solid var(--border);
       box-shadow: 0 24px 50px rgba(0,0,0,.28);
     }
@@ -415,8 +364,10 @@
     #race-canvas {
       width: 100%; max-width: 360px; height: 330px; display: block; margin: 10px auto;
       border-radius: 14px; border: 3px solid #334155; background: #1e293b;
+      touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .race-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 360px; margin: 0 auto; }
+    .race-ctl button { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 
     /* 랭킹 테이블 */
     .rank-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -473,7 +424,6 @@
 
   <!-- ==================== 2. 학생 메인 워크스페이스 ==================== -->
   <section id="view-game" class="hidden">
-    <!-- 상단 직관 HUD -->
     <header class="top-hud">
       <div class="hud-box">
         <div class="hud-student">
@@ -509,9 +459,8 @@
       </div>
     </header>
 
-    <!-- 좌우 2단 분할: 왼쪽(세련된 단면 집 그래픽 + 턴제어 + 미니게임) / 오른쪽(9칸 시공 보드) -->
     <div class="workspace">
-      <!-- 왼쪽 열 -->
+      <!-- 왼쪽 열: 건축 일러스트 단면 하우스 + 턴 제어 + 긴급 충전소 -->
       <div class="left-sticky">
         <div class="card">
           <div class="house-card-head">
@@ -519,241 +468,397 @@
             <div class="v-pills">
               <span class="v-pill gain" id="v-save-pill">🔋 턴당 +0W</span>
               <span class="v-pill loss" id="v-loss-pill">⚠️ 소비 -410W</span>
+              <button id="btn-toggle-labels" class="label-toggle-btn" onclick="toggleCallouts()">🏷️ 라벨</button>
             </div>
           </div>
 
           <div class="svg-wrap">
-            <!-- 예시 #1·#2·#3 스타일 결합: 잘림 없는 모던 2층 단면 하우스 SVG -->
-            <svg id="house-svg" viewBox="0 0 720 450" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            <!-- 제공해주신 참고 이미지 스타일을 충실히 반영한 세련된 2층 단면 친환경 하우스 -->
+            <svg id="house-svg" viewBox="0 0 760 460" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop id="sky-stop1" offset="0%" stop-color="#c9ecfa" />
-                  <stop id="sky-stop2" offset="100%" stop-color="#f2fbff" />
+                  <stop id="sky-stop1" offset="0%" stop-color="#cce7fb" />
+                  <stop id="sky-stop2" offset="68%" stop-color="#eef8fe" />
+                  <stop offset="100%" stop-color="#ffffff" />
                 </linearGradient>
-                <linearGradient id="solarGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1e3a8a" />
-                  <stop offset="100%" stop-color="#2563eb" />
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.7" />
+                  <stop offset="55%" stop-color="#fde68a" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="0.5">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
                 </linearGradient>
-                <pattern id="insulHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                  <rect width="8" height="8" fill="#fef3c7" />
-                  <line x1="0" y1="0" x2="0" y2="8" stroke="#f59e0b" stroke-width="3" />
-                </pattern>
+                <radialGradient id="lampGlow" cx="50%" cy="0%" r="85%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="geoPipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3b82f6" />
+                  <stop offset="45%" stop-color="#8b5cf6" />
+                  <stop offset="100%" stop-color="#ef4444" />
+                </linearGradient>
+                <linearGradient id="solarPanelGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4e749e" />
+                  <stop offset="50%" stop-color="#355880" />
+                  <stop offset="100%" stop-color="#243f60" />
+                </linearGradient>
+                <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#e0f2fe" />
+                  <stop offset="55%" stop-color="#bae6fd" />
+                  <stop offset="100%" stop-color="#93c5fd" />
+                </linearGradient>
+                <linearGradient id="soilTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9c6f49" />
+                  <stop offset="100%" stop-color="#7c5233" />
+                </linearGradient>
               </defs>
 
-              <!-- 1. 하늘 & 계절 배경 -->
-              <rect x="0" y="0" width="720" height="335" fill="url(#skyGrad)" />
-              <!-- 구름 -->
+              <!-- 1. 부드러운 하늘 배경 & 구름 & 태양 -->
+              <rect x="0" y="0" width="760" height="460" fill="url(#skyGrad)" />
+              <!-- 하단 흰 여백 깔끔한 마감 -->
+              <rect x="236" y="346" width="524" height="114" fill="#ffffff" />
+
+              <!-- 부드러운 구름 -->
               <g fill="#ffffff" opacity="0.88">
-                <ellipse cx="96" cy="54" rx="34" ry="13" /><ellipse cx="122" cy="48" rx="24" ry="12" />
-                <ellipse cx="565" cy="58" rx="38" ry="14" /><ellipse cx="595" cy="52" rx="24" ry="11" />
+                <path d="M 62 66 Q 72 52 88 54 Q 98 40 116 48 Q 130 48 134 62 Q 138 70 124 72 L 68 72 Q 56 72 62 66 Z" />
+                <path d="M 28 158 Q 38 148 52 150 Q 60 138 74 146 Q 84 148 84 160 L 32 160 Z" opacity="0.72" />
+                <path d="M 556 68 Q 568 54 584 56 Q 596 42 616 52 Q 630 52 632 68 L 558 68 Z" />
+                <path d="M 628 136 Q 638 122 656 124 Q 668 112 686 122 Q 698 124 698 138 L 630 138 Z" opacity="0.85" />
               </g>
-              <!-- 태양 + 햇살 -->
-              <g id="svg-sun" transform="translate(155, 76)">
-                <circle r="38" fill="#fde047" opacity="0.24" />
-                <circle r="24" fill="#facc15" />
-                <polygon points="18,16 140,86 112,118 8,24" fill="#fef08a" opacity="0.22" />
+
+              <!-- 따뜻한 태양 & 사선 햇살 -->
+              <g id="svg-sun" transform="translate(158, 102)">
+                <polygon points="10,-16 142,20 105,82 -4,18" fill="url(#sunBeam)" />
+                <circle r="48" fill="url(#sunGlow)" />
+                <circle r="24" fill="#fcd34d" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.35" />
+                <circle r="19" fill="#fde047" />
               </g>
+
               <!-- 계절 날씨 입자 -->
               <g id="svg-weather"></g>
 
-              <!-- 2. 원경 언덕 & 대지 -->
-              <path d="M 0 335 Q 150 285 330 335 T 720 335 Z" fill="#cdebc5" />
-              <rect id="svg-grass-main" x="0" y="330" width="720" height="16" fill="#82cc72" />
-              <!-- 하단 기본 지면 -->
-              <rect x="0" y="344" width="720" height="106" fill="#eef4f7" />
+              <!-- 2. 왼쪽 원경 언덕 + 잔디 + 지하 토양 단면 -->
+              <path d="M 24 334 Q 112 310 185 324 Q 218 308 240 318 L 240 338 L 24 338 Z" fill="#c2e2a7" />
+              <path d="M 200 326 Q 218 302 238 310 L 238 336 L 200 336 Z" fill="#7ec26a" stroke="#538945" stroke-width="1.2" />
 
-              <!-- 3. 왼쪽 마당 & 지하 토양 단면 (지열 파이프 영역) -->
+              <!-- 지하 토양 단면 박스 (참고 이미지 정확한 비율) -->
               <g>
-                <polygon points="26,332 232,332 232,436 26,436" fill="#8a5a36" stroke="#6c4527" stroke-width="2" />
-                <rect x="26" y="332" width="206" height="16" fill="#6ab95c" />
-                <path d="M 26 364 Q 125 358 232 365 L 232 436 L 26 436 Z" fill="#784c2c" opacity="0.55" />
-                <!-- 작은 텃밭 -->
-                <rect x="38" y="320" width="44" height="14" rx="2" fill="#a16207" />
-                <circle cx="48" cy="318" r="5" fill="#22c55e" /><circle cx="60" cy="317" r="6" fill="#16a34a" /><circle cx="72" cy="318" r="5" fill="#4ade80" />
+                <rect x="26" y="344" width="212" height="104" fill="#6b4429" />
+                <path d="M 26 344 L 238 344 L 238 370 Q 180 362 128 372 Q 74 378 26 368 Z" fill="#9c704b" />
+                <path d="M 26 368 Q 74 378 128 372 Q 180 362 238 370 L 238 408 Q 185 400 130 410 Q 75 416 26 404 Z" fill="#825737" />
+                <!-- 작은 흙 돌멩이 디테일 -->
+                <circle cx="52" cy="390" r="3" fill="#5a371f" opacity="0.5" />
+                <circle cx="154" cy="382" r="2.5" fill="#5a371f" opacity="0.45" />
+                <circle cx="212" cy="414" r="3.5" fill="#5a371f" opacity="0.45" />
+                <circle cx="72" cy="428" r="2.5" fill="#5a371f" opacity="0.45" />
+                <!-- 잔디 층 -->
+                <rect id="svg-grass-top" x="26" y="334" width="212" height="10" fill="#84c96b" />
+                <rect x="26" y="342" width="212" height="4" fill="#5e9d4a" />
+                <!-- 아기자기한 텃밭 상자 -->
+                <g transform="translate(38, 314)">
+                  <rect x="0" y="12" width="44" height="10" fill="#a9754c" stroke="#6d4628" stroke-width="1.3" />
+                  <line x1="0" y1="17" x2="44" y2="17" stroke="#6d4628" stroke-width="1" />
+                  <path d="M 8 12 Q 4 4 10 2 Q 14 4 11 12" fill="#63a84f" stroke="#3f7331" stroke-width="1" />
+                  <path d="M 21 12 Q 17 3 23 0 Q 28 4 24 12" fill="#77bd60" stroke="#3f7331" stroke-width="1" />
+                  <path d="M 34 12 Q 30 5 36 3 Q 40 6 37 12" fill="#63a84f" stroke="#3f7331" stroke-width="1" />
+                </g>
               </g>
 
-              <!-- [액티브 2] 지열 냉난방 파이프 (지하 U자형 루프) -->
+              <!-- [액티브 2] 지열 냉난방 U자형 그라데이션 루프 (참고 이미지 시그니처) -->
               <g id="vis-geo" class="svg-hotspot" onclick="openZoneModal('geothermal')" style="display:none;">
-                <!-- 파란 냉수/유입 + 주황 온수/회수 루프 -->
-                <path d="M 192 332 L 192 418 Q 192 426 184 426 L 166 426 Q 158 426 158 418 L 158 366 Q 158 358 150 358 L 132 358 Q 124 358 124 366 L 124 418 Q 124 426 116 426 L 96 426 Q 88 426 88 418 L 88 366 Q 88 358 80 358 L 62 358 Q 54 358 54 366 L 54 418 Q 54 426 64 426 L 210 426 L 210 332"
-                      fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M 192 332 L 192 418 Q 192 426 184 426 L 166 426 Q 158 426 158 418 L 158 366 Q 158 358 150 358 L 132 358 Q 124 358 124 366 L 124 418 Q 124 426 116 426 L 96 426 Q 88 426 88 418 L 88 366 Q 88 358 80 358 L 62 358 Q 54 358 54 366 L 54 418 Q 54 426 64 426 L 210 426 L 210 332"
-                      fill="none" stroke="#f97316" stroke-width="3" class="energy-flow" />
-                <!-- 지상 히트펌프 유닛 -->
-                <rect x="176" y="294" width="44" height="38" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
-                <circle cx="198" cy="313" r="11" fill="#0284c7" />
-                <text x="198" y="317" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">지열</text>
+                <!-- 배관 홀 캡 -->
+                <rect x="86" y="334" width="12" height="12" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.3" />
+                <rect x="186" y="334" width="12" height="12" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.3" />
+                <!-- 외곽선 -->
+                <path d="M 92 346 L 92 426 Q 92 435 100 435 Q 108 435 108 426 L 108 386 Q 108 377 117 377 Q 126 377 126 386 L 126 426 Q 126 435 135 435 Q 144 435 144 426 L 144 386 Q 144 377 153 377 Q 162 377 162 386 L 162 426 Q 162 435 177 435 Q 192 435 192 426 L 192 346"
+                      fill="none" stroke="#3b2618" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 파랑 -> 보라 -> 빨강 그라데이션 지열 파이프 -->
+                <path d="M 92 346 L 92 426 Q 92 435 100 435 Q 108 435 108 426 L 108 386 Q 108 377 117 377 Q 126 377 126 386 L 126 426 Q 126 435 135 435 Q 144 435 144 426 L 144 386 Q 144 377 153 377 Q 162 377 162 386 L 162 426 Q 162 435 177 435 Q 192 435 192 426 L 192 346"
+                      fill="none" stroke="url(#geoPipeGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 순환 흐름 하이라이트 -->
+                <path d="M 92 346 L 92 426 Q 92 435 100 435 Q 108 435 108 426 L 108 386 Q 108 377 117 377 Q 126 377 126 386 L 126 426 Q 126 435 135 435 Q 144 435 144 426 L 144 386 Q 144 377 153 377 Q 162 377 162 386 L 162 426 Q 162 435 177 435 Q 192 435 192 426 L 192 346"
+                      fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.8" class="energy-flow" />
               </g>
 
-              <!-- [액티브 3] 소형 풍력 발전기 (이중 그룹으로 회전 중심 완벽 고정) -->
+              <!-- [액티브 3] 슬림 모던 소형 풍력 발전기 (참고 이미지 형태) -->
               <g id="vis-wind" class="svg-hotspot" onclick="openZoneModal('wind')" style="display:none;">
-                <rect x="122" y="212" width="8" height="120" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" />
-                <polygon points="116,332 136,332 131,320 121,320" fill="#94a3b8" />
-                <!-- 회전 중심점 정확히 (126, 212) -->
-                <g transform="translate(126, 212)">
+                <polygon points="89,334 99,334 96,238 92,238" fill="#f1f5f9" stroke="#526273" stroke-width="1.4" />
+                <rect x="86" y="331" width="16" height="4" rx="1.5" fill="#cbd5e1" stroke="#526273" stroke-width="1.2" />
+                <!-- 회전 중심 정확히 (94, 238) -->
+                <g transform="translate(94, 238)">
                   <g class="spin-hub">
-                    <path d="M 0 0 L -5 -44 L 4 -40 Z" fill="#ffffff" stroke="#475569" stroke-width="1.4" />
-                    <path d="M 0 0 L 40 16 L 34 25 Z" fill="#ffffff" stroke="#475569" stroke-width="1.4" />
-                    <path d="M 0 0 L -36 22 L -42 12 Z" fill="#ffffff" stroke="#475569" stroke-width="1.4" />
-                    <circle r="6" fill="#0ea5e9" stroke="#0369a1" stroke-width="2" />
+                    <path d="M -2.5 0 L -1.2 -54 Q 0 -58 1.5 -54 L 3 0 Z" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+                    <path d="M 1.2 -2 L 47 26 Q 50 28 46 29.5 L -1.2 2.5 Z" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+                    <path d="M -1.2 2.5 L -46 29.5 Q -50 28 -47 26 L -1.2 -2 Z" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+                    <circle r="4.5" fill="#e2e8f0" stroke="#475569" stroke-width="1.4" />
                   </g>
                 </g>
               </g>
 
-              <!-- 4. 우측 전기차 차고 (EV Station - 예시 #2/#3 스타일) -->
+              <!-- 3. 우측 차고 & 전기차 충전소 (참고 이미지 스타일) -->
               <g id="vis-carport">
-                <!-- 차고 지붕 & 기둥 -->
-                <polygon points="516,250 676,274 676,282 516,260" fill="#475569" />
-                <rect x="658" y="280" width="8" height="58" fill="#64748b" />
-                <rect x="516" y="332" width="168" height="8" fill="#cbd5e1" />
-                <!-- EV 충전기 -->
-                <rect x="530" y="294" width="18" height="38" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.8" />
-                <rect x="534" y="300" width="10" height="8" rx="1.5" fill="#10b981" />
-                <!-- 모던 화이트 전기차 -->
-                <g transform="translate(566, 294)">
-                  <path d="M 8 28 L 16 14 Q 24 8 44 8 L 62 12 Q 74 16 78 26 L 82 32 L 4 32 Z" fill="#ffffff" stroke="#334155" stroke-width="2" />
-                  <path d="M 22 13 L 43 13 L 55 21 L 17 21 Z" fill="#bae6fd" stroke="#64748b" stroke-width="1.2" />
-                  <circle cx="20" cy="33" r="8" fill="#1e293b" /><circle cx="20" cy="33" r="3.5" fill="#cbd5e1" />
-                  <circle cx="64" cy="33" r="8" fill="#1e293b" /><circle cx="64" cy="33" r="3.5" fill="#cbd5e1" />
+                <!-- 바닥 콘크리트 패드 -->
+                <rect x="524" y="340" width="174" height="10" fill="#b8c4ce" stroke="#526273" stroke-width="1.5" />
+                <!-- 철제 기둥 -->
+                <rect x="652" y="280" width="6" height="60" fill="#94a3b8" stroke="#475569" stroke-width="1.3" />
+                <rect x="676" y="284" width="6" height="56" fill="#cbd5e1" stroke="#475569" stroke-width="1.3" />
+                <!-- 차고 경사 지붕 -->
+                <polygon points="524,254 692,282 692,290 524,264" fill="#64748b" stroke="#334155" stroke-width="1.6" />
+                <line x1="524" y1="260" x2="692" y2="286" stroke="#94a3b8" stroke-width="1.2" />
+
+                <!-- EV 충전 스탠드 -->
+                <g transform="translate(534, 294)">
+                  <rect x="0" y="0" width="22" height="46" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.5" />
+                  <rect x="0" y="38" width="22" height="8" rx="1" fill="#4ade80" stroke="#475569" stroke-width="1.2" />
+                  <rect x="4" y="5" width="14" height="11" rx="2" fill="#334155" />
+                  <polygon points="11,21 8,28 11,28 10,34 15,26 12,26" fill="#22c55e" />
                 </g>
                 <!-- 충전 케이블 -->
-                <path d="M 548 312 Q 558 326 572 316" fill="none" stroke="#10b981" stroke-width="2.2" />
+                <path d="M 556 314 Q 566 314 567 326 Q 568 336 579 331" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" />
+
+                <!-- 세련된 모던 화이트 전기차 -->
+                <g transform="translate(577, 305)">
+                  <path d="M 5 26 L 12 12 Q 20 4 40 4 L 58 6 Q 72 10 77 20 L 82 24 L 82 30 L 3 30 Z"
+                        fill="#ffffff" stroke="#334155" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="M 20 8 L 41 8 L 56 16 L 15 16 Z" fill="#dbeafe" stroke="#475569" stroke-width="1.2" />
+                  <line x1="39" y1="8" x2="39" y2="16" stroke="#475569" stroke-width="1.2" />
+                  <!-- 바퀴 -->
+                  <circle cx="19" cy="30" r="7.5" fill="#334155" stroke="#1e293b" stroke-width="1.2" />
+                  <circle cx="19" cy="30" r="3.6" fill="#e2e8f0" />
+                  <circle cx="64" cy="30" r="7.5" fill="#334155" stroke="#1e293b" stroke-width="1.2" />
+                  <circle cx="64" cy="30" r="3.6" fill="#e2e8f0" />
+                </g>
               </g>
 
-              <!-- 5. 모던 2층 단면 친환경 하우스 본체 (예시 #2 구조) -->
+              <!-- 4. 메인 2층 단면 친환경 하우스 본체 (참고 이미지 정밀 구현) -->
               <g>
-                <!-- 기초 콘크리트 슬래브 -->
-                <rect x="228" y="332" width="294" height="14" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="2" />
+                <!-- 콘크리트 기초 슬래브 -->
+                <rect x="230" y="340" width="298" height="14" rx="1.5" fill="#b8c4ce" stroke="#475569" stroke-width="1.8" />
 
-                <!-- 외벽 구조체 -->
-                <rect x="234" y="156" width="282" height="176" fill="#ffffff" stroke="#475569" stroke-width="3" />
+                <!-- 외벽 외곽 프레임 -->
+                <rect x="236" y="160" width="288" height="180" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
 
-                <!-- [패시브 1] 외벽 단열재 단면 레이어 -->
+                <!-- [패시브 1] 외벽 단열층 (Lv0: 차가운 빈 회색 / Lv1: 따뜻한 노란 단열 / Lv2: 진공 단열 실드) -->
                 <g id="vis-wall-insul" class="svg-hotspot" onclick="openZoneModal('wall')">
-                  <rect id="insul-left" x="236" y="158" width="10" height="172" fill="#e2e8f0" />
-                  <rect id="insul-right" x="504" y="158" width="10" height="172" fill="#e2e8f0" />
-                  <rect id="insul-bottom" x="236" y="324" width="278" height="8" fill="#e2e8f0" />
+                  <rect id="insul-l" x="238" y="162" width="11" height="176" fill="#d8e0e8" />
+                  <rect id="insul-r" x="511" y="162" width="11" height="176" fill="#d8e0e8" />
+                  <!-- 진공 실드 보조 라인 (Lv2) -->
+                  <g id="insul-lv2-line" style="display:none;">
+                    <line x1="241" y1="164" x2="241" y2="336" stroke="#0284c7" stroke-width="2.2" />
+                    <line x1="519" y1="164" x2="519" y2="336" stroke="#0284c7" stroke-width="2.2" />
+                  </g>
                 </g>
-                <!-- 단열 미해결 시 빨간 열손실 표시 -->
+                <!-- 미단열 시 은은한 열손실 표시 -->
                 <g id="vis-wall-leak">
-                  <path d="M 220 205 L 238 205 M 220 220 L 238 220" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="3 3" />
-                  <text x="214" y="216" font-size="11" fill="#dc2626" text-anchor="end" font-weight="bold">열손실</text>
+                  <path d="M 218 205 L 234 205 M 218 214 L 234 214" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 2" />
                 </g>
 
-                <!-- 내부 2층 방 단면 (따뜻한 아이보리 실내) -->
-                <!-- 2층 왼쪽: 침실 -->
-                <rect x="248" y="162" width="122" height="78" fill="#fffbeb" stroke="#cbd5e1" stroke-width="1.5" />
-                <rect x="258" y="218" width="52" height="18" rx="3" fill="#93c5fd" stroke="#475569" stroke-width="1.5" />
-                <rect x="258" y="212" width="16" height="8" rx="2" fill="#ffffff" />
-                <rect x="334" y="190" width="26" height="46" rx="2" fill="#d6b48c" stroke="#854d27" stroke-width="1.5" />
-                <circle cx="308" cy="176" r="7" fill="#fde047" opacity="0.8" />
-
-                <!-- 2층 오른쪽: 공부방 -->
-                <rect x="376" y="162" width="126" height="78" fill="#f0fdf4" stroke="#cbd5e1" stroke-width="1.5" />
-                <rect x="392" y="214" width="44" height="22" fill="#d6b48c" stroke="#854d27" stroke-width="1.5" />
-                <rect x="404" y="198" width="20" height="14" rx="2" fill="#334155" />
-                <rect x="454" y="218" width="38" height="18" rx="3" fill="#a7f3d0" stroke="#475569" stroke-width="1.5" />
-                <circle cx="438" cy="176" r="7" fill="#fde047" opacity="0.8" />
-
-                <!-- 1층 왼쪽: 거실 + HEMS 스마트 모니터 -->
-                <rect x="248" y="246" width="122" height="78" fill="#fefce8" stroke="#cbd5e1" stroke-width="1.5" />
-                <rect x="266" y="298" width="54" height="22" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
-                <rect x="278" y="312" width="30" height="8" rx="2" fill="#a16207" />
-                <!-- [액티브 4 Lv2] HEMS 스마트 벽면 모니터 -->
-                <g id="vis-hems" style="display:none;">
-                  <rect x="340" y="272" width="22" height="16" rx="3" fill="#0f172a" stroke="#10b981" stroke-width="2" />
-                  <path d="M 344 282 L 348 278 L 352 281 L 358 276" fill="none" stroke="#4ade80" stroke-width="1.6" />
+                <!-- ===== 2층 왼쪽: 아늑한 침실 ===== -->
+                <g>
+                  <rect x="251" y="165" width="124" height="80" fill="#fcf3e1" stroke="#64748b" stroke-width="1.4" />
+                  <!-- 바닥재 -->
+                  <rect x="251" y="238" width="124" height="7" fill="#d8b992" />
+                  <!-- 천장등 & 따뜻한 빛 번짐 -->
+                  <ellipse cx="313" cy="166" rx="10" ry="2.5" fill="#fef08a" stroke="#94a3b8" stroke-width="1" />
+                  <polygon points="295,167 331,167 360,242 266,242" fill="url(#lampGlow)" />
+                  <!-- 침대 -->
+                  <rect x="258" y="210" width="6" height="31" rx="1.5" fill="#a97c54" stroke="#5c4028" stroke-width="1.2" />
+                  <rect x="264" y="220" width="48" height="15" rx="2" fill="#d7b08a" stroke="#5c4028" stroke-width="1.2" />
+                  <rect x="265" y="214" width="14" height="7" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />
+                  <rect x="260" y="233" width="54" height="5" fill="#8b623f" stroke="#5c4028" stroke-width="1.1" />
+                  <line x1="262" y1="238" x2="262" y2="243" stroke="#5c4028" stroke-width="2" />
+                  <line x1="311" y1="238" x2="311" y2="243" stroke="#5c4028" stroke-width="2" />
+                  <!-- 옷장 -->
+                  <rect x="340" y="196" width="26" height="45" fill="#c08d61" stroke="#5c4028" stroke-width="1.3" />
+                  <line x1="353" y1="196" x2="353" y2="241" stroke="#5c4028" stroke-width="1.1" />
+                  <circle cx="350" cy="218" r="1.2" fill="#5c4028" /><circle cx="356" cy="218" r="1.2" fill="#5c4028" />
+                  <!-- [패시브 3] 열회수 환기 실내 유닛 (침실 상단 좌측, 참고 이미지 위치) -->
+                  <g id="vis-hrv" class="svg-hotspot" onclick="openZoneModal('hrv')" style="display:none;">
+                    <rect x="270" y="175" width="24" height="14" rx="2.5" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+                    <line x1="274" y1="180" x2="290" y2="180" stroke="#0284c7" stroke-width="1.5" />
+                    <line x1="274" y1="184" x2="290" y2="184" stroke="#ef4444" stroke-width="1.5" />
+                    <!-- 공기 흐름 표시 -->
+                    <path d="M 297 180 Q 305 177 312 180" fill="none" stroke="#38bdf8" stroke-width="1.6" class="energy-flow" />
+                  </g>
                 </g>
 
-                <!-- 1층 오른쪽: 주방 & 설비실 (ESS 배터리) -->
-                <rect x="376" y="246" width="126" height="78" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <rect x="384" y="296" width="46" height="26" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
-                <rect x="434" y="276" width="20" height="46" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
-                <!-- [액티브 4 Lv1] ESS 배터리 -->
-                <g id="vis-ess" class="svg-hotspot" onclick="openZoneModal('ess')" style="display:none;">
-                  <rect x="462" y="276" width="32" height="46" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="2" />
-                  <rect x="468" y="284" width="20" height="7" rx="2" fill="#4ade80" />
-                  <rect x="468" y="295" width="20" height="7" rx="2" fill="#4ade80" />
-                  <rect x="468" y="306" width="20" height="7" rx="2" fill="#22c55e" />
+                <!-- ===== 2층 오른쪽: 공부방 ===== -->
+                <g>
+                  <rect x="383" y="165" width="126" height="80" fill="#e5f2e7" stroke="#64748b" stroke-width="1.4" />
+                  <rect x="383" y="238" width="126" height="7" fill="#d8b992" />
+                  <ellipse cx="446" cy="166" rx="10" ry="2.5" fill="#fef08a" stroke="#94a3b8" stroke-width="1" />
+                  <polygon points="428,167 464,167 492,242 400,242" fill="url(#lampGlow)" />
+                  <!-- 왼쪽 벽 책장 단면 -->
+                  <rect x="384" y="182" width="10" height="58" fill="#c08d61" stroke="#5c4028" stroke-width="1.1" />
+                  <!-- 책상 + 모니터 + 의자 -->
+                  <rect x="398" y="220" width="52" height="5" fill="#c08d61" stroke="#5c4028" stroke-width="1.2" />
+                  <rect x="401" y="225" width="4" height="17" fill="#9c6e46" stroke="#5c4028" stroke-width="1.1" />
+                  <rect x="434" y="225" width="13" height="17" fill="#c08d61" stroke="#5c4028" stroke-width="1.1" />
+                  <rect x="413" y="203" width="22" height="14" rx="1.5" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
+                  <line x1="424" y1="217" x2="424" y2="220" stroke="#334155" stroke-width="2.5" />
+                  <!-- 벽 선반 + 책 -->
+                  <rect x="460" y="198" width="32" height="3.5" fill="#a97c54" stroke="#5c4028" stroke-width="1" />
+                  <rect x="464" y="189" width="4" height="9" fill="#93c5fd" /><rect x="469" y="191" width="4" height="7" fill="#fca5a5" /><rect x="474" y="188" width="4" height="10" fill="#fde047" />
+                  <!-- 1인 소파 + 초록 화분 -->
+                  <rect x="462" y="224" width="32" height="17" rx="4" fill="#96d3a6" stroke="#467a54" stroke-width="1.2" />
+                  <rect x="496" y="228" width="10" height="13" rx="1.5" fill="#cbd5e1" stroke="#64748b" stroke-width="1.1" />
+                  <path d="M 501 228 Q 495 215 499 211 Q 504 217 501 228 Q 508 214 506 228" fill="#5fb46b" stroke="#3a7c44" stroke-width="1" />
                 </g>
 
-                <!-- 1층·2층 바닥 슬래브 -->
-                <rect x="244" y="239" width="262" height="7" fill="#94a3b8" />
-                <rect x="370" y="160" width="6" height="164" fill="#94a3b8" />
+                <!-- ===== 1층 왼쪽: 따뜻한 거실 ===== -->
+                <g>
+                  <rect x="251" y="253" width="124" height="85" fill="#fdf4e2" stroke="#64748b" stroke-width="1.4" />
+                  <rect x="251" y="331" width="124" height="7" fill="#d8b992" />
+                  <!-- 펜던트 조명 & 빛 -->
+                  <line x1="313" y1="253" x2="313" y2="269" stroke="#64748b" stroke-width="1.4" />
+                  <path d="M 303 275 Q 313 264 323 275 Z" fill="#e5a96b" stroke="#854d27" stroke-width="1.2" />
+                  <polygon points="300,276 326,276 356,336 270,336" fill="url(#lampGlow)" />
+                  <!-- 러그 -->
+                  <rect x="264" y="332" width="96" height="4.5" rx="2" fill="#f5e6cc" stroke="#c8b394" stroke-width="1" />
+                  <!-- 패브릭 소파 -->
+                  <rect x="272" y="308" width="60" height="18" rx="4" fill="#d6c5b3" stroke="#6b5b4b" stroke-width="1.3" />
+                  <rect x="268" y="316" width="8" height="14" rx="2.5" fill="#c7b4a0" stroke="#6b5b4b" stroke-width="1.2" />
+                  <rect x="328" y="316" width="8" height="14" rx="2.5" fill="#c7b4a0" stroke="#6b5b4b" stroke-width="1.2" />
+                  <rect x="276" y="320" width="52" height="10" rx="2" fill="#e5d7c8" stroke="#6b5b4b" stroke-width="1.1" />
+                  <!-- 커피 테이블 -->
+                  <rect x="284" y="326" width="36" height="4" fill="#a97c54" stroke="#5c4028" stroke-width="1.1" />
+                  <line x1="288" y1="330" x2="288" y2="335" stroke="#5c4028" stroke-width="1.8" />
+                  <line x1="316" y1="330" x2="316" y2="335" stroke="#5c4028" stroke-width="1.8" />
+                </g>
 
-                <!-- [패시브 2] 고단열 창호 (좌측 외벽 창 + 2층 창) -->
+                <!-- ===== 1층 오른쪽: 설비실 (세탁기 · 냉장고 · ESS · HEMS) ===== -->
+                <g>
+                  <rect x="383" y="253" width="126" height="85" fill="#edf3f8" stroke="#64748b" stroke-width="1.4" />
+                  <rect x="383" y="331" width="126" height="7" fill="#cbd5e1" />
+                  <!-- 상부장 -->
+                  <rect x="394" y="274" width="30" height="18" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+                  <line x1="409" y1="274" x2="409" y2="292" stroke="#64748b" stroke-width="1" />
+                  <!-- 세탁기 & 건조기 -->
+                  <rect x="391" y="305" width="22" height="29" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+                  <circle cx="402" cy="321" r="6.5" fill="#dbeafe" stroke="#475569" stroke-width="1.4" />
+                  <rect x="416" y="305" width="22" height="29" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.3" />
+                  <rect x="419" y="311" width="16" height="18" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />
+                  <!-- 냉장고 -->
+                  <rect x="443" y="286" width="22" height="48" rx="2" fill="#dbe4ec" stroke="#475569" stroke-width="1.3" />
+                  <line x1="443" y1="312" x2="465" y2="312" stroke="#475569" stroke-width="1.1" />
+
+                  <!-- [액티브 4 Lv1] 가정용 ESS 배터리 (참고 이미지 정확한 위치) -->
+                  <g id="vis-ess" class="svg-hotspot" onclick="openZoneModal('ess')" style="display:none;">
+                    <!-- 천장 배관 연결 -->
+                    <path d="M 432 254 L 432 263 L 482 263 L 482 282" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" />
+                    <rect x="470" y="282" width="26" height="52" rx="3" fill="#ffffff" stroke="#475569" stroke-width="1.5" />
+                    <rect x="475" y="290" width="16" height="32" rx="2" fill="#dcfce7" stroke="#22c55e" stroke-width="1.2" />
+                    <rect x="478" y="294" width="10" height="6" rx="1" fill="#4ade80" />
+                    <rect x="478" y="303" width="10" height="6" rx="1" fill="#22c55e" />
+                    <rect x="478" y="312" width="10" height="6" rx="1" fill="#16a34a" />
+                  </g>
+
+                  <!-- [액티브 4 Lv2] 벽면 스마트 HEMS 모니터 -->
+                  <g id="vis-hems" class="svg-hotspot" onclick="openZoneModal('ess')" style="display:none;">
+                    <rect x="500" y="294" width="8" height="17" rx="1.5" fill="#1e293b" stroke="#10b981" stroke-width="1.3" />
+                    <rect x="502" y="298" width="4" height="6" fill="#4ade80" />
+                  </g>
+                </g>
+
+                <!-- [패시브 2] 좌측 외벽 창호 (참고 이미지의 입체 창문 스타일) -->
                 <g id="vis-window" class="svg-hotspot" onclick="openZoneModal('window')">
-                  <rect id="win-1" x="232" y="174" width="14" height="44" rx="2" fill="#e0f2fe" stroke="#475569" stroke-width="2" />
-                  <rect id="win-2" x="232" y="262" width="14" height="50" rx="2" fill="#e0f2fe" stroke="#475569" stroke-width="2" />
+                  <!-- 2층 창 -->
+                  <polygon id="win-2f" points="234,178 252,184 252,226 234,226" fill="url(#glassGrad)" stroke="#475569" stroke-width="1.6" />
+                  <line x1="234" y1="202" x2="252" y2="205" stroke="#475569" stroke-width="1.2" />
+                  <!-- 1층 창 -->
+                  <polygon id="win-1f" points="234,268 252,272 252,324 234,324" fill="url(#glassGrad)" stroke="#475569" stroke-width="1.6" />
+                  <line x1="234" y1="296" x2="252" y2="298" stroke="#475569" stroke-width="1.2" />
+                  <!-- 이중/삼중창 강조 프레임 & 로이 반사광 -->
                   <g id="win-triple-glow" style="display:none;">
-                    <line x1="239" y1="175" x2="239" y2="217" stroke="#0284c7" stroke-width="2" />
-                    <line x1="239" y1="263" x2="239" y2="311" stroke="#0284c7" stroke-width="2" />
+                    <line x1="243" y1="181" x2="243" y2="225" stroke="#0284c7" stroke-width="1.8" />
+                    <line x1="243" y1="270" x2="243" y2="323" stroke="#0284c7" stroke-width="1.8" />
+                    <line x1="237" y1="196" x2="248" y2="186" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+                    <line x1="237" y1="290" x2="248" y2="278" stroke="#ffffff" stroke-width="2" opacity="0.85" />
                   </g>
                 </g>
 
-                <!-- 다락방 & 경사 지붕 (예시 #2 구조) -->
-                <polygon points="234,156 416,74 416,156" fill="#f1f5f9" stroke="#475569" stroke-width="2.5" />
-                <!-- [패시브 3] 열회수 환기장치 (다락방 중앙) -->
-                <g id="vis-hrv" class="svg-hotspot" onclick="openZoneModal('hrv')" style="display:none;">
-                  <rect x="330" y="114" width="44" height="32" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
-                  <g transform="translate(352, 130)">
-                    <g class="spin-fan">
-                      <line x1="-9" y1="0" x2="9" y2="0" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
-                      <line x1="0" y1="-9" x2="0" y2="9" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />
-                    </g>
-                  </g>
-                  <!-- 공기 순환 덕트 -->
-                  <path d="M 304 124 L 330 124 M 374 124 L 402 124" stroke="#ef4444" stroke-width="3" class="energy-flow" />
-                  <path d="M 304 136 L 330 136 M 374 136 L 402 136" stroke="#38bdf8" stroke-width="3" class="energy-flow" />
+                <!-- 5. 다락방 박공벽 & 경사 지붕 (참고 이미지 정확한 형태) -->
+                <g>
+                  <!-- 다락방 삼각 외벽 -->
+                  <polygon points="238,160 422,82 422,160" fill="#eef3f7" stroke="#475569" stroke-width="1.8" />
+                  <!-- 다락방 네모 창문 -->
+                  <rect x="370" y="114" width="38" height="36" rx="1.5" fill="url(#glassGrad)" stroke="#526273" stroke-width="1.8" />
+                  <line x1="389" y1="114" x2="389" y2="150" stroke="#526273" stroke-width="1.4" />
+                  <line x1="374" y1="138" x2="386" y2="122" stroke="#ffffff" stroke-width="2" opacity="0.7" />
+
+                  <!-- 경사 지붕 구조 (모던 슬레이트 그레이) -->
+                  <polygon points="208,166 426,64 436,78 214,178" fill="#5e6f80" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" />
+                  <polygon points="212,174 434,74 436,78 214,178" fill="#3f4e5c" />
                 </g>
 
-                <!-- 메인 경사 지붕 (슬레이트 그레이) -->
-                <polygon points="204,162 426,64 432,76 210,172" fill="#334155" stroke="#1e293b" stroke-width="2" />
-
-                <!-- [액티브 1 Lv1] 태양열 온수 집진기 (우측 옥상) -->
-                <g id="vis-solar-1" class="svg-hotspot" onclick="openZoneModal('solar')" style="display:none;">
-                  <polygon points="434,148 456,112 490,148" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
-                  <line x1="448" y1="126" x2="476" y2="148" stroke="#fbbf24" stroke-width="1.2" />
-                  <line x1="458" y1="118" x2="484" y2="142" stroke="#fbbf24" stroke-width="1.2" />
-                  <!-- 온수 저장 탱크 -->
-                  <rect x="434" y="104" width="34" height="14" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.8" />
-                </g>
-
-                <!-- [액티브 1 Lv2] 고효율 태양광 발전 패널 (메인 경사 지붕 전체) -->
+                <!-- [액티브 1 Lv2] 경사 지붕 태양광 발전 패널 (참고 이미지 좌측 지붕) -->
                 <g id="vis-solar-2" class="svg-hotspot" onclick="openZoneModal('solar')" style="display:none;">
-                  <polygon points="232,146 406,70 414,82 240,158" fill="url(#solarGrad)" stroke="#93c5fd" stroke-width="2.2" />
-                  <line x1="276" y1="127" x2="284" y2="139" stroke="#93c5fd" stroke-width="1.4" />
-                  <line x1="320" y1="108" x2="328" y2="120" stroke="#93c5fd" stroke-width="1.4" />
-                  <line x1="364" y1="89" x2="372" y2="101" stroke="#93c5fd" stroke-width="1.4" />
-                  <line x1="236" y1="152" x2="410" y2="76" stroke="#93c5fd" stroke-width="1.2" />
+                  <polygon points="230,145 344,92 360,108 244,160" fill="url(#solarPanelGrad)" stroke="#e2e8f0" stroke-width="1.8" />
+                  <!-- 셀 격자 -->
+                  <line x1="259" y1="132" x2="273" y2="147" stroke="#cbd5e1" stroke-width="1.1" />
+                  <line x1="288" y1="118" x2="302" y2="133" stroke="#cbd5e1" stroke-width="1.1" />
+                  <line x1="316" y1="105" x2="330" y2="120" stroke="#cbd5e1" stroke-width="1.1" />
+                  <line x1="237" y1="152" x2="352" y2="100" stroke="#cbd5e1" stroke-width="1.1" />
+                  <!-- 햇빛 반사 광택 -->
+                  <polygon points="268,128 292,116 306,131 282,143" fill="#ffffff" opacity="0.22" />
                 </g>
 
-                <!-- [패시브 4 Lv1] 남향 차양 처마 (우측 벽 루버) -->
+                <!-- [액티브 1 Lv1] 지붕 상단 태양열 온수 집열기 + 탱크 (참고 이미지 우측 지붕 꼭대기) -->
+                <g id="vis-solar-1" class="svg-hotspot" onclick="openZoneModal('solar')" style="display:none;">
+                  <polygon points="356,82 396,64 414,80 374,98" fill="#334d6e" stroke="#e2e8f0" stroke-width="1.6" />
+                  <line x1="368" y1="77" x2="386" y2="92" stroke="#93c5fd" stroke-width="1" />
+                  <line x1="382" y1="70" x2="400" y2="86" stroke="#93c5fd" stroke-width="1" />
+                  <!-- 실버 원통 온수 탱크 -->
+                  <g transform="translate(376, 68) rotate(-24)">
+                    <rect x="-24" y="-7" width="48" height="12" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.4" />
+                    <line x1="-18" y1="-3" x2="18" y2="-3" stroke="#ffffff" stroke-width="1.8" opacity="0.8" />
+                  </g>
+                </g>
+
+                <!-- 6. 우측 옥상 테라스: [패시브 4 Lv1] 원목 차양 퍼걸러 & [Lv2] 옥상 녹화 정원 -->
+                <!-- Lv1: 원목 차양 퍼걸러 & 유리 난간 -->
                 <g id="vis-eaves" class="svg-hotspot" onclick="openZoneModal('eaves')" style="display:none;">
-                  <polygon points="516,158 552,170 546,177 516,167" fill="#9a3412" stroke="#7c2d12" stroke-width="1.5" />
-                  <polygon points="516,240 548,250 543,256 516,248" fill="#9a3412" stroke="#7c2d12" stroke-width="1.5" />
+                  <!-- 뒤쪽 원목 기둥 -->
+                  <rect x="484" y="102" width="5" height="54" fill="#8f603a" stroke="#5c3c21" stroke-width="1" />
+                  <!-- 앞쪽 원목 기둥 -->
+                  <rect x="496" y="98" width="6" height="58" fill="#b88456" stroke="#5c3c21" stroke-width="1.2" />
+                  <!-- 원목 루버 상단 빔 -->
+                  <rect x="422" y="94" width="84" height="6" rx="1" fill="#c49062" stroke="#5c3c21" stroke-width="1.2" />
+                  <line x1="434" y1="95" x2="426" y2="105" stroke="#8f603a" stroke-width="2" />
+                  <line x1="448" y1="95" x2="440" y2="105" stroke="#8f603a" stroke-width="2" />
+                  <line x1="462" y1="95" x2="454" y2="105" stroke="#8f603a" stroke-width="2" />
+                  <line x1="476" y1="95" x2="468" y2="105" stroke="#8f603a" stroke-width="2" />
+                  <line x1="490" y1="95" x2="482" y2="105" stroke="#8f603a" stroke-width="2" />
+                  <!-- 유리 난간 -->
+                  <rect x="422" y="138" width="102" height="18" fill="#e0f2fe" fill-opacity="0.38" stroke="#64748b" stroke-width="1.2" />
+                  <line x1="422" y1="138" x2="524" y2="138" stroke="#475569" stroke-width="2" />
                 </g>
 
-                <!-- [패시브 4 Lv2] 옥상 녹화 / 정원 (우측 평지붕) -->
+                <!-- Lv2: 옥상 녹화 정원 (잔디 + 화분 + 화단) -->
                 <g id="vis-greenroof" class="svg-hotspot" onclick="openZoneModal('eaves')" style="display:none;">
-                  <rect x="418" y="148" width="102" height="10" rx="2" fill="#854d0e" />
-                  <rect x="418" y="143" width="102" height="7" rx="2" fill="#22c55e" />
-                  <circle cx="436" cy="138" r="9" fill="#16a34a" />
-                  <circle cx="456" cy="140" r="7" fill="#4ade80" />
-                  <circle cx="484" cy="137" r="10" fill="#15803d" />
-                  <circle cx="504" cy="140" r="8" fill="#22c55e" />
-                  <circle cx="438" cy="135" r="2.5" fill="#fde047" />
-                  <circle cx="486" cy="133" r="2.5" fill="#f472b6" />
+                  <rect x="422" y="152" width="102" height="7" fill="#77bd60" stroke="#467a38" stroke-width="1.1" />
+                  <!-- 왼쪽 화분 2개 -->
+                  <rect x="428" y="138" width="14" height="14" rx="1.5" fill="#c9895b" stroke="#6b4429" stroke-width="1.1" />
+                  <path d="M 435 138 Q 425 124 435 117 Q 445 124 435 138" fill="#63a84f" stroke="#3c6e2f" stroke-width="1.1" />
+                  <rect x="446" y="142" width="11" height="10" rx="1.5" fill="#c9895b" stroke="#6b4429" stroke-width="1.1" />
+                  <circle cx="451.5" cy="138" r="6" fill="#77bd60" stroke="#3c6e2f" stroke-width="1" />
+                  <!-- 오른쪽 원목 화단 & 무성한 관목 -->
+                  <rect x="476" y="142" width="44" height="11" fill="#a9754c" stroke="#5c3c21" stroke-width="1.1" />
+                  <circle cx="484" cy="140" r="6" fill="#63a84f" />
+                  <circle cx="496" cy="138" r="7" fill="#77bd60" />
+                  <circle cx="509" cy="140" r="6.5" fill="#529640" />
                 </g>
               </g>
 
-              <!-- 6. 에너지 흐름선 (예시 #1 스타일: 친환경 발전 시 반짝이며 연결) -->
+              <!-- 7. 에너지 흐름선 (친환경 발전 시 은은하게 표시) -->
               <g id="vis-energy-flows"></g>
 
-              <!-- 7. 깔끔한 인포그래픽 콜아웃 라벨 (클릭 가능, 절대 잘리지 않는 여백 배치) -->
-              <g id="vis-callouts" font-size="11" font-weight="bold"></g>
+              <!-- 8. 선택형 콜아웃 라벨 (기본 OFF로 깔끔하게, [🏷️ 라벨] 클릭 시 ON) -->
+              <g id="vis-callouts" font-size="10.5" font-weight="bold" style="display:none;"></g>
 
-              <!-- 8. 돌발 위기 배너 & 시각 효과 (상단 중앙 안전 영역, 절대 잘리지 않음) -->
+              <!-- 9. 돌발 위기 배너 (우측 상단 하늘 안전 영역) -->
               <g id="vis-crisis"></g>
             </svg>
           </div>
@@ -789,7 +894,7 @@
         </div>
       </div>
 
-      <!-- 오른쪽 열: 9칸 제어 보드 (한눈에 확인 & 시공) -->
+      <!-- 오른쪽 열: 9칸 제어 보드 -->
       <div class="board-panel">
         <div class="board-head">
           <h3>🛠️ 친환경 건축 시공 & 돌발 문제 대응</h3>
@@ -798,7 +903,6 @@
             <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="openRankingModal()">🏆 반별 순위</button>
           </div>
         </div>
-
         <div class="rooms-grid" id="rooms-grid"></div>
       </div>
     </div>
@@ -868,20 +972,20 @@
     const BASE_AP = 10;
     const INITIAL_MONEY = 2600;
     const BASE_TURN_GRANT = 500;
-    const MG_COOLDOWN_TURNS = 3; // 요청 4: 미니게임 3턴당 1회 제한
+    const MG_COOLDOWN_TURNS = 3;
 
     const TURNS = [
-      { turn: 1, key: "winter", icon: "❄️", season: "1년차 겨울", s1: "#cbd5e1", s2: "#f1f5f9", grass: "#dbeafe", sunY: 96 },
-      { turn: 2, key: "spring", icon: "🌸", season: "1년차 봄", s1: "#bae6fd", s2: "#f0f9ff", grass: "#82cc72", sunY: 72 },
-      { turn: 3, key: "summer", icon: "☀️", season: "1년차 여름", s1: "#7dd3fc", s2: "#e0f2fe", grass: "#6bc25c", sunY: 54 },
-      { turn: 4, key: "autumn", icon: "🍁", season: "1년차 가을", s1: "#fed7aa", s2: "#fff7ed", grass: "#b5b858", sunY: 78 },
-      { turn: 5, key: "winter", icon: "🌨️", season: "2년차 겨울", s1: "#cbd5e1", s2: "#f1f5f9", grass: "#dbeafe", sunY: 98 },
-      { turn: 6, key: "spring", icon: "🌱", season: "2년차 봄", s1: "#bae6fd", s2: "#f0f9ff", grass: "#82cc72", sunY: 70 },
-      { turn: 7, key: "summer", icon: "🔥", season: "2년차 여름", s1: "#7dd3fc", s2: "#e0f2fe", grass: "#6bc25c", sunY: 52 },
-      { turn: 8, key: "autumn", icon: "🏆", season: "2년차 가을 (최종)", s1: "#fed7aa", s2: "#fff7ed", grass: "#b5b858", sunY: 76 }
+      { turn: 1, key: "winter", icon: "❄️", season: "1년차 겨울", s1: "#d5e4f0", s2: "#f1f6fa", grass: "#c9e2c4", sunY: 112 },
+      { turn: 2, key: "spring", icon: "🌸", season: "1년차 봄", s1: "#cce7fb", s2: "#eef8fe", grass: "#84c96b", sunY: 98 },
+      { turn: 3, key: "summer", icon: "☀️", season: "1년차 여름", s1: "#a7dafc", s2: "#e5f6ff", grass: "#6ec056", sunY: 78 },
+      { turn: 4, key: "autumn", icon: "🍁", season: "1년차 가을", s1: "#fde1c4", s2: "#fff6ec", grass: "#b4bd62", sunY: 104 },
+      { turn: 5, key: "winter", icon: "🌨️", season: "2년차 겨울", s1: "#d5e4f0", s2: "#f1f6fa", grass: "#c9e2c4", sunY: 114 },
+      { turn: 6, key: "spring", icon: "🌱", season: "2년차 봄", s1: "#cce7fb", s2: "#eef8fe", grass: "#84c96b", sunY: 96 },
+      { turn: 7, key: "summer", icon: "🔥", season: "2년차 여름", s1: "#a7dafc", s2: "#e5f6ff", grass: "#6ec056", sunY: 76 },
+      { turn: 8, key: "autumn", icon: "🏆", season: "2년차 가을 (최종)", s1: "#fde1c4", s2: "#fff6ec", grass: "#b4bd62", sunY: 102 }
     ];
 
-    // 요청 1: 중학교 기술·가정(기술) 교과 문제 16문항 + 힌트
+    // 중학교 기술·가정(기술) 교과 퀴즈 16문항 + 힌트
     const ZONES = [
       {
         id: "wall", category: "passive", tag: "패시브 1", icon: "🧱", name: "외벽 단열",
@@ -966,10 +1070,10 @@
         defect: { name: "여름 직사광선 유입", lossW: 50 },
         levels: [
           {
-            title: "남향 차양 처마(루버)", ap: 2, cost: 350, saveMoney: 75, saveW: 60,
-            techNote: "기계 장치 없이 건축 구조만으로 여름 직사광선을 차단하고 겨울 채광을 확보합니다.",
+            title: "원목 차양 퍼걸러", ap: 2, cost: 350, saveMoney: 75, saveW: 60,
+            techNote: "기계 장치 없이 건축 차양 구조만으로 여름 직사광선을 차단하고 겨울 채광을 확보합니다.",
             quiz: {
-              q: "남향 배치나 차양(처마)처럼 별도의 발전 기계 없이 건축 구조와 설계만으로 에너지를 아끼는 기술은?",
+              q: "남향 배치나 차양(처마·퍼걸러)처럼 별도의 발전 기계 없이 건축 구조와 설계만으로 에너지를 아끼는 기술은?",
               opts: ["패시브(Passive) 건축 기술", "액티브(Active) 발전 기술", "화석 연료 연소 기술"],
               ans: 0,
               hint: "에너지를 직접 생산(액티브)하기 전에 건축 설계로 소비를 줄이는 'ㅍㅅㅂ' 기술이에요!"
@@ -1117,7 +1221,7 @@
       },
       {
         emoji: "🛠️🧠",
-        title: "3단계. 기술 퀴즈 풀고 시공 (+퍼펙트 보너스!)",
+        title: "3단계. 기술 퀴즈 풀고 시공 (+원샷 보너스!)",
         desc: "• 구역을 눌러 <strong>중학교 기술·가정 퀴즈</strong>를 맞히면 시공이 완료되고 왼쪽 단면 집 그림이 실시간으로 변합니다.<br>• 힌트 없이 한 번에 맞히면 <strong>⚡ 활동력 +1 환급 & 💰 +150만 원</strong> 보너스! 어려우면 <strong>💡 힌트 보기</strong>를 누르세요."
       },
       {
@@ -1132,6 +1236,7 @@
     let cachedRankings = [];
     let roomMeta = { open: true, todos: {} };
     let activeMgCleanup = null;
+    let showCalloutLabels = false;
 
     function getDbUrl() {
       const p = new URLSearchParams(window.location.search).get("db");
@@ -1150,8 +1255,7 @@
       return {
         turn: 1, ap: BASE_AP, money: INITIAL_MONEY, totalSavedW: 0,
         finished: false, levels, crisisResolved: false,
-        nextMgTurn: 1, // 1턴부터 사용 가능, 사용 시 turn + 3으로 설정
-        tutorialSeen: false,
+        nextMgTurn: 1, tutorialSeen: false,
         logs: ["🏡 1년차 겨울(1턴) 시작! 기술 퀴즈를 풀어 패시브·액티브 설비를 시공해 보세요."]
       };
     }
@@ -1165,7 +1269,6 @@
       return ZONES.reduce((sum, z) => sum + (gameState.levels[z.id] || 0), 0);
     }
 
-    // 요청 4: 친환경 기술 설치 2단계마다 턴당 최대 활동력 +1 증가 (최대 15)
     function getMaxApForTurn() {
       const bonus = Math.min(5, Math.floor(getTotalInstalledLevels() / 2));
       return BASE_AP + bonus;
@@ -1313,7 +1416,14 @@
       localStorage.setItem("zeh6_save_" + currentStudent.id, JSON.stringify(gameState));
     }
 
-    // ===== 요청 2·3: 잘림 없는 단면 하우스 SVG 업데이트 =====
+    function toggleCallouts() {
+      showCalloutLabels = !showCalloutLabels;
+      const btn = document.getElementById("btn-toggle-labels");
+      btn.classList.toggle("on", showCalloutLabels);
+      document.getElementById("vis-callouts").style.display = showCalloutLabels ? "block" : "none";
+    }
+
+    // ===== 세련된 2층 단면 하우스 SVG 업데이트 =====
     function updateHouseSVG() {
       const t = gameState.levels;
       const turnInfo = TURNS[gameState.turn - 1];
@@ -1322,33 +1432,30 @@
       // 계절 하늘 & 잔디 & 태양
       document.getElementById("sky-stop1").setAttribute("stop-color", turnInfo.s1);
       document.getElementById("sky-stop2").setAttribute("stop-color", turnInfo.s2);
-      document.getElementById("svg-grass-main").setAttribute("fill", turnInfo.grass);
-      document.getElementById("svg-sun").setAttribute("transform", `translate(155, ${turnInfo.sunY})`);
+      document.getElementById("svg-grass-top").setAttribute("fill", turnInfo.grass);
+      document.getElementById("svg-sun").setAttribute("transform", `translate(158, ${turnInfo.sunY})`);
 
       // 계절 날씨 입자
       const wg = document.getElementById("svg-weather");
       wg.innerHTML = "";
       if (turnInfo.key !== "summer") {
         const col = turnInfo.key === "winter" ? "#ffffff" : turnInfo.key === "spring" ? "#fbcfe8" : "#ea580c";
-        [[55,85],[220,45],[480,48],[640,95],[170,145],[550,130],[680,170],[80,180]].forEach(([x, y]) => {
-          wg.innerHTML += `<circle cx="${x}" cy="${y}" r="4" fill="${col}" opacity="0.9"/>`;
+        [[58,92],[215,52],[488,52],[662,92],[175,168],[564,136],[708,180],[44,195]].forEach(([x, y]) => {
+          wg.innerHTML += `<circle cx="${x}" cy="${y}" r="3.6" fill="${col}" opacity="0.88"/>`;
         });
       }
 
-      // 1) 외벽 단열재 단면 변화
-      const iFill = t.wall === 0 ? "#e2e8f0" : t.wall === 1 ? "url(#insulHatch)" : "#38bdf8";
-      ["insul-left", "insul-right", "insul-bottom"].forEach(id => {
-        document.getElementById(id).setAttribute("fill", iFill);
-      });
+      // 1) 외벽 단열재 (Lv0: 빈 회색 / Lv1: 참고 이미지 따뜻한 노란 단열 / Lv2: 노란 단열 + 하늘색 진공 실드)
+      const insCol = t.wall === 0 ? "#d8e0e8" : "#f3d179";
+      document.getElementById("insul-l").setAttribute("fill", insCol);
+      document.getElementById("insul-r").setAttribute("fill", insCol);
+      document.getElementById("insul-lv2-line").style.display = t.wall >= 2 ? "block" : "none";
       document.getElementById("vis-wall-leak").style.display = t.wall === 0 ? "block" : "none";
 
       // 2) 창호 시스템
-      const wFill = t.window === 0 ? "#e0f2fe" : t.window === 1 ? "#7dd3fc" : "#38bdf8";
-      const wStroke = t.window === 0 ? "#94a3b8" : "#0369a1";
-      ["win-1", "win-2"].forEach(id => {
-        document.getElementById(id).setAttribute("fill", wFill);
-        document.getElementById(id).setAttribute("stroke", wStroke);
-      });
+      const wStroke = t.window === 0 ? "#94a3b8" : t.window === 1 ? "#475569" : "#0369a1";
+      document.getElementById("win-2f").setAttribute("stroke", wStroke);
+      document.getElementById("win-1f").setAttribute("stroke", wStroke);
       document.getElementById("win-triple-glow").style.display = t.window >= 2 ? "block" : "none";
 
       // 3~8) 설비 시각화 On/Off
@@ -1362,63 +1469,53 @@
       document.getElementById("vis-ess").style.display = t.ess >= 1 ? "block" : "none";
       document.getElementById("vis-hems").style.display = t.ess >= 2 ? "block" : "none";
 
-      // 에너지 흐름선 (예시 #1 스타일)
+      // 은은한 에너지 흐름선
       const fg = document.getElementById("vis-energy-flows");
       fg.innerHTML = "";
-      if (t.solar >= 2) {
-        fg.innerHTML += `<path d="M 320 112 L 476 112 L 476 276" fill="none" stroke="#facc15" stroke-width="3" class="energy-flow"/>`;
-      }
-      if (t.wind >= 1) {
-        fg.innerHTML += `<path d="M 130 330 L 462 330" fill="none" stroke="#38bdf8" stroke-width="3" class="energy-flow"/>`;
-      }
       if (t.ess >= 1) {
-        fg.innerHTML += `<path d="M 494 306 L 530 306" fill="none" stroke="#22c55e" stroke-width="3" class="energy-flow"/>`;
-        if (t.ess >= 2) {
-          fg.innerHTML += `<path d="M 462 282 L 362 282" fill="none" stroke="#10b981" stroke-width="2.5" class="energy-flow"/>`;
-        }
+        fg.innerHTML += `<path d="M 496 312 L 534 312" fill="none" stroke="#22c55e" stroke-width="2.5" class="energy-flow"/>`;
       }
 
-      // 깔끔한 인포그래픽 콜아웃 라벨 (예시 #1/#2 스타일, 클릭하여 바로 시공)
+      // 선택형 라벨 (토글 시에만 깔끔하게 표시)
       const cg = document.getElementById("vis-callouts");
       const labels = [
-        { id: "solar", x: 256, y: 38, w: 120, txt: t.solar >= 2 ? "☀️ 태양광 완료" : t.solar === 1 ? "☀️ 태양열 Lv.1" : "☀️ 태양열/광", on: t.solar > 0, lx: 316, ly: 58, tx: 330, ty: 100 },
-        { id: "eaves", x: 548, y: 106, w: 126, txt: t.eaves >= 2 ? "🌿 옥상녹화 완료" : t.eaves === 1 ? "🏡 차양 Lv.1" : "🌿 차양·옥상녹화", on: t.eaves > 0, lx: 548, ly: 118, tx: 516, ty: 146 },
-        { id: "hrv", x: 18, y: 110, w: 116, txt: t.hrv > 0 ? `🌬️ 환기 Lv.${t.hrv}` : "🌬️ 열회수 환기", on: t.hrv > 0, lx: 134, ly: 122, tx: 330, ty: 128 },
-        { id: "window", x: 18, y: 162, w: 116, txt: t.window >= 2 ? "🪟 로이 삼중창" : t.window === 1 ? "🪟 이중창 Lv.1" : "🪟 창호 (-80W)", on: t.window > 0, warn: t.window === 0, lx: 134, ly: 174, tx: 230, ty: 192 },
-        { id: "wind", x: 18, y: 214, w: 104, txt: t.wind > 0 ? `💨 풍력 Lv.${t.wind}` : "💨 소형 풍력", on: t.wind > 0, lx: 122, ly: 226, tx: 126, ty: 245 },
-        { id: "wall", x: 256, y: 368, w: 128, txt: t.wall >= 2 ? "🧱 진공단열 완료" : t.wall === 1 ? "🧱 외단열 Lv.1" : "🧱 벽체 (-100W)", on: t.wall > 0, warn: t.wall === 0, lx: 318, ly: 368, tx: 244, ty: 334 },
-        { id: "geothermal", x: 56, y: 382, w: 118, txt: t.geothermal > 0 ? `🌋 지열 Lv.${t.geothermal}` : "🌋 지열 냉난방", on: t.geothermal > 0, lx: 115, ly: 382, tx: 124, ty: 368 },
-        { id: "ess", x: 548, y: 204, w: 124, txt: t.ess >= 2 ? "🔋 ESS+HEMS" : t.ess === 1 ? "🔋 ESS Lv.1" : "🔋 ESS · HEMS", on: t.ess > 0, lx: 548, ly: 216, tx: 492, ty: 282 }
+        { id: "solar", x: 248, y: 26, w: 118, txt: t.solar >= 2 ? "☀️ 태양광 완료" : t.solar === 1 ? "☀️ 태양열 Lv.1" : "☀️ 태양열/광", on: t.solar > 0 },
+        { id: "eaves", x: 540, y: 98, w: 118, txt: t.eaves >= 2 ? "🌿 옥상정원" : t.eaves === 1 ? "🏡 차양 Lv.1" : "🌿 차양·녹화", on: t.eaves > 0 },
+        { id: "hrv", x: 16, y: 174, w: 102, txt: t.hrv > 0 ? `🌬️ 환기 Lv.${t.hrv}` : "🌬️ 열회수환기", on: t.hrv > 0 },
+        { id: "window", x: 132, y: 202, w: 92, txt: t.window >= 2 ? "🪟 삼중창" : t.window === 1 ? "🪟 이중창" : "🪟 창호", on: t.window > 0, warn: t.window === 0 },
+        { id: "wind", x: 16, y: 242, w: 94, txt: t.wind > 0 ? `💨 풍력 Lv.${t.wind}` : "💨 소형풍력", on: t.wind > 0 },
+        { id: "wall", x: 266, y: 368, w: 114, txt: t.wall >= 2 ? "🧱 진공단열" : t.wall === 1 ? "🧱 외단열" : "🧱 벽체단열", on: t.wall > 0, warn: t.wall === 0 },
+        { id: "geothermal", x: 64, y: 392, w: 106, txt: t.geothermal > 0 ? `🌋 지열 Lv.${t.geothermal}` : "🌋 지열냉난방", on: t.geothermal > 0 },
+        { id: "ess", x: 432, y: 368, w: 112, txt: t.ess >= 2 ? "🔋 ESS+HEMS" : t.ess === 1 ? "🔋 ESS Lv.1" : "🔋 ESS·HEMS", on: t.ess > 0 }
       ];
       cg.innerHTML = labels.map(lb => {
         const bg = lb.on ? "#ecfdf5" : lb.warn ? "#fff1f2" : "#ffffff";
-        const st = lb.on ? "#10b981" : lb.warn ? "#ef4444" : "#94a3b8";
-        const tc = lb.on ? "#065f46" : lb.warn ? "#b91c1c" : "#475569";
+        const st = lb.on ? "#10b981" : lb.warn ? "#ef4444" : "#64748b";
+        const tc = lb.on ? "#065f46" : lb.warn ? "#b91c1c" : "#334155";
         return `
           <g class="svg-hotspot" onclick="openZoneModal('${lb.id}')">
-            <line x1="${lb.lx}" y1="${lb.ly}" x2="${lb.tx}" y2="${lb.ty}" stroke="${st}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>
-            <rect x="${lb.x}" y="${lb.y}" width="${lb.w}" height="24" rx="12" fill="${bg}" stroke="${st}" stroke-width="1.8"/>
-            <text x="${lb.x + lb.w / 2}" y="${lb.y + 16}" text-anchor="middle" fill="${tc}">${lb.txt}</text>
+            <rect x="${lb.x}" y="${lb.y}" width="${lb.w}" height="22" rx="11" fill="${bg}" fill-opacity="0.95" stroke="${st}" stroke-width="1.6"/>
+            <text x="${lb.x + lb.w / 2}" y="${lb.y + 15}" text-anchor="middle" fill="${tc}">${lb.txt}</text>
           </g>`;
       }).join("");
 
-      // 돌발 위기 배너 (상단 중앙 안전 영역, 절대 잘리지 않음)
+      // 돌발 위기 배너 (우측 상단 하늘 여백)
       const crg = document.getElementById("vis-crisis");
       crg.innerHTML = "";
       if (crisis && !gameState.crisisResolved) {
         crg.innerHTML += `
-          <g class="svg-hotspot pulse-soft" onclick="openProblemsModal()" transform="translate(530, 26)">
-            <rect x="-92" y="-16" width="184" height="30" rx="15" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
-            <text x="0" y="3" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">🚨 ${crisis.title} (-${crisis.lossW}W)</text>
+          <g class="svg-hotspot pulse-soft" onclick="openProblemsModal()" transform="translate(625, 26)">
+            <rect x="-112" y="-15" width="224" height="30" rx="15" fill="#dc2626" stroke="#ffffff" stroke-width="2.2"/>
+            <text x="0" y="4" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">🚨 ${crisis.title} (-${crisis.lossW}W)</text>
           </g>`;
         if (crisis.key === "freeze") {
-          crg.innerHTML += `<polygon points="212,332 220,308 228,332" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.5"/>`;
+          crg.innerHTML += `<polygon points="216,336 223,314 230,336" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.4"/>`;
         } else if (crisis.key === "snow") {
-          crg.innerHTML += `<path d="M 206 160 L 424 66" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>`;
+          crg.innerHTML += `<path d="M 210 164 L 424 66" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>`;
         } else if (crisis.key === "dust") {
-          crg.innerHTML += `<ellipse cx="360" cy="112" rx="135" ry="24" fill="#d97706" opacity="0.28"/>`;
+          crg.innerHTML += `<ellipse cx="320" cy="116" rx="125" ry="20" fill="#d97706" opacity="0.24"/>`;
         } else if (crisis.key === "heat") {
-          crg.innerHTML += `<circle cx="155" cy="${turnInfo.sunY}" r="42" fill="#ef4444" opacity="0.25"/>`;
+          crg.innerHTML += `<circle cx="158" cy="${turnInfo.sunY}" r="42" fill="#ef4444" opacity="0.22"/>`;
         }
       }
     }
@@ -1431,7 +1528,6 @@
       const maxAp = getMaxApForTurn();
       const apBonus = maxAp - BASE_AP;
 
-      // 상단 HUD
       document.getElementById("hud-name").textContent = currentStudent.name;
       document.getElementById("hud-class").textContent = `${currentStudent.grade}학년 ${currentStudent.cls}반 ${currentStudent.num}번`;
       document.getElementById("hud-total-w").textContent = `🏆 누적 절약: ${gameState.totalSavedW.toLocaleString()}W`;
@@ -1449,15 +1545,13 @@
       document.getElementById("hud-money").textContent = `${gameState.money.toLocaleString()}만 원`;
       document.getElementById("hud-next-income").textContent = `다음 턴 +${stats.turnIncome.toLocaleString()}만 원 (기본 ${BASE_TURN_GRANT} + 친환경 ${stats.techSaveMoney})`;
 
-      // 하우스 카드 상단 요약
       document.getElementById("visual-title").textContent = `🏡 ${currentStudent.name}의 제로에너지 하우스 (${turnInfo.season})`;
-      document.getElementById("v-save-pill").textContent = `🔋 턴당 절약 +${stats.techSaveW.toLocaleString()}W`;
-      document.getElementById("v-loss-pill").textContent = stats.totalLossW > 0 ? `⚠️ 미해결 소비 -${stats.totalLossW.toLocaleString()}W` : `✅ 손실 0W`;
+      document.getElementById("v-save-pill").textContent = `🔋 턴당 +${stats.techSaveW.toLocaleString()}W`;
+      document.getElementById("v-loss-pill").textContent = stats.totalLossW > 0 ? `⚠️ 소비 -${stats.totalLossW.toLocaleString()}W` : `✅ 손실 0W`;
       document.getElementById("v-loss-pill").className = "v-pill " + (stats.totalLossW > 0 ? "loss" : "gain");
 
       updateHouseSVG();
 
-      // 오른쪽 9칸 시공 보드
       const grid = document.getElementById("rooms-grid");
       grid.innerHTML = "";
       ZONES.forEach(z => {
@@ -1500,7 +1594,6 @@
         grid.appendChild(btn);
       });
 
-      // 9번째 칸: 돌발 문제 대응 카드
       const cCard = document.createElement("button");
       const hasCrisis = crisis && !gameState.crisisResolved;
       cCard.className = "crisis-card" + (hasCrisis ? " active" : "");
@@ -1523,7 +1616,6 @@
       }
       grid.appendChild(cCard);
 
-      // 왼쪽 하단: 턴 수급 내역 + 다음 턴 버튼
       const nextMaxAp = getMaxApForTurn();
       document.getElementById("income-breakdown").innerHTML = `
         💵 <strong>다음 턴 수급 예정</strong><br>
@@ -1541,7 +1633,6 @@
       const netSign = stats.netTurnW >= 0 ? "+" : "";
       document.getElementById("todo-net-preview").textContent = `이번 턴 예상 순 절약: ${netSign}${stats.netTurnW.toLocaleString()}W`;
 
-      // 요청 4: 미니게임 3턴 쿨타임 표시
       const nextTurnAvail = gameState.nextMgTurn || 1;
       const turnsToWait = Math.max(0, nextTurnAvail - gameState.turn);
       const mgAvailable = !gameState.finished && turnsToWait === 0;
@@ -1559,7 +1650,6 @@
       document.getElementById("btn-mg-bike").disabled = !mgAvailable;
       document.getElementById("btn-mg-race").disabled = !mgAvailable;
 
-      // 하단 도크
       document.getElementById("dock-chip").textContent = `⚡ 순 절약 ${netSign}${stats.netTurnW}W/턴 · 🏆 누적 ${gameState.totalSavedW.toLocaleString()}W`;
       document.getElementById("dock-sync").textContent = getDbUrl() ? "🟢 교실 실시간 랭킹 연동 중" : "💾 이 기기 자동 저장 중";
     }
@@ -1587,7 +1677,7 @@
     function finishTutorial() {
       if (gameState) { gameState.tutorialSeen = true; saveLocal(); }
       closeDynModal();
-      showToast("🏡 1턴 시작! 오른쪽 카드나 왼쪽 집 라벨을 눌러 시공해 보세요!");
+      showToast("🏡 1턴 시작! 오른쪽 카드나 왼쪽 집 그림을 눌러 시공해 보세요!");
     }
 
     // ===== 구역 시공 & 기술 퀴즈 =====
@@ -1702,10 +1792,7 @@
       const fixTxt = (z.defect && curLv === 0) ? ` + [${z.defect.name} -${z.defect.lossW}W] 해결!` : "";
       gameState.logs.unshift(`[${gameState.turn}턴 시공] ${spec.title} 완료! (-${spec.ap} AP, -${spec.cost}만 → 턴당 +${spec.saveMoney}만, +${spec.saveW}W${fixTxt}${bonusMsg})`);
 
-      saveLocal();
-      renderGame();
-      syncStudentToCloud();
-      closeDynModal();
+      saveLocal(); renderGame(); syncStudentToCloud(); closeDynModal();
       showToast(perfectBonus
         ? `🎯 원샷 정답! ${spec.title} 시공 + 보너스(⚡+1, 💰+150만)!`
         : `🎉 정답! ${spec.title} 시공이 완료되었습니다!`);
@@ -1721,14 +1808,11 @@
       gameState.crisisResolved = true;
       gameState.logs.unshift(`[${gameState.turn}턴 해결] ${c.title} → ${c.fixName} (-${c.ap} AP, -${c.lossW}W 차단)`);
 
-      saveLocal();
-      renderGame();
-      closeDynModal();
-      syncStudentToCloud();
+      saveLocal(); renderGame(); closeDynModal(); syncStudentToCloud();
       showToast(`🛠️ ${c.fixName} 완료! (-${c.lossW}W 손실 차단)`);
     }
 
-    // ===== 미니게임 (3턴당 1회 쿨타임 적용) =====
+    // ===== 미니게임 (3턴당 1회 쿨타임 + 모바일 완벽 호환) =====
     function canPlayMinigame() {
       if (gameState.finished) return false;
       const nextT = gameState.nextMgTurn || 1;
@@ -1743,6 +1827,22 @@
       gameState.nextMgTurn = gameState.turn + MG_COOLDOWN_TURNS;
       saveLocal();
       renderGame();
+    }
+
+    // 모바일 구형 브라우저 호환 둥근 사각형 헬퍼 (ctx.roundRect 미지원 크래시 해결)
+    function fillRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      ctx.fill();
     }
 
     // 미니게임 1: 자전거 발전기 (클리커)
@@ -1760,7 +1860,7 @@
             <span id="bike-cnt">⚡ 0 / 26회</span>
           </div>
           <div class="bike-bar-bg"><div id="bike-fill" class="bike-bar-fill"></div></div>
-          <button id="bike-pedal-btn" class="pedal-btn">🦵 페달 밟기! (클릭 / 스페이스바)</button>
+          <button id="bike-pedal-btn" class="pedal-btn">🦵 페달 밟기! (연타 / 스페이스바)</button>
           <div id="bike-reward-area" class="hidden" style="margin-top:14px;"></div>
         </div>`, false, true);
 
@@ -1791,7 +1891,8 @@
         }
       }
 
-      function hit() {
+      function hit(e) {
+        if (e && e.cancelable) e.preventDefault();
         if (done) return;
         if (!started) {
           started = true;
@@ -1805,24 +1906,26 @@
         clicks++;
         const fill = document.getElementById("bike-fill"), cnt = document.getElementById("bike-cnt"), ico = document.getElementById("bike-ico");
         if (fill) fill.style.width = Math.min(100, Math.round((clicks / target) * 100)) + "%";
-        if (cnt) cnt.textContent = `⚡ ${clicks} / ${target}회`;
+        if (cnt) cnt.textContent = `⚡ ${clicks} / 26회`;
         if (ico) ico.style.transform = clicks % 2 ? "rotate(-8deg) scale(1.1)" : "rotate(8deg) scale(1.1)";
         if (clicks >= target) finishBike(true);
       }
 
       function onSpace(e) { if (e.code === "Space" && !done) { e.preventDefault(); hit(); } }
       window.addEventListener("keydown", onSpace);
-      document.getElementById("bike-pedal-btn").addEventListener("click", hit);
+      const pBtn = document.getElementById("bike-pedal-btn");
+      pBtn.addEventListener("pointerdown", hit);
     }
 
-    // 미니게임 2: 친환경 에너지 레이싱
+    // 미니게임 2: 친환경 에너지 레이싱 (모바일 호환 + Delta-Time 적정 속도)
     function openRaceGame() {
       if (!canPlayMinigame()) return;
 
       showDyn("🏎️ 긴급 충전소: 친환경 에너지 레이싱", `
         <div style="text-align:center;">
-          <p style="font-size:0.83rem; font-weight:800; color:#4c1d95;">
-            15초 동안 전기차를 조종해 <strong>☀️·💨 친환경 에너지(+10)</strong>는 먹고 <strong>🛢️ 화석연료(-15)</strong>는 피하세요!
+          <p style="font-size:0.83rem; font-weight:800; color:#4c1d95; line-height:1.45;">
+            15초 동안 전기차를 조종해 <strong>☀️·💨 친환경 에너지(+10)</strong>는 먹고 <strong>🛢️ 화석연료(-15)</strong>는 피하세요!<br>
+            <span style="color:#64748b; font-size:0.76rem;">(모바일: 도로 차선을 직접 터치하거나 아래 버튼으로 이동)</span>
           </p>
           <div style="display:flex; justify-content:space-between; max-width:360px; margin:8px auto 0; font-weight:900; font-size:0.9rem;">
             <span id="race-time">⏱️ 15.0초</span>
@@ -1830,8 +1933,8 @@
           </div>
           <canvas id="race-canvas" width="360" height="330"></canvas>
           <div class="race-ctl" id="race-ctl-row">
-            <button class="btn btn-blue" style="padding:13px; font-size:1rem;" id="race-left">⬅️ 왼쪽</button>
-            <button class="btn btn-blue" style="padding:13px; font-size:1rem;" id="race-right">오른쪽 ➡️</button>
+            <button class="btn btn-blue" style="padding:14px; font-size:1.02rem;" id="race-left">⬅️ 왼쪽</button>
+            <button class="btn btn-blue" style="padding:14px; font-size:1.02rem;" id="race-right">오른쪽 ➡️</button>
           </div>
           <div id="race-reward-area" class="hidden" style="margin-top:12px;"></div>
         </div>`, false, true);
@@ -1839,24 +1942,52 @@
       const canvas = document.getElementById("race-canvas");
       const ctx = canvas.getContext("2d");
       const lanes = [60, 180, 300];
-      let carLane = 1, score = 0, timeLeft = 15.0, objects = [], tick = 0, roadOffset = 0, running = true, rafId = null;
+      let carLane = 1;
+      let carX = lanes[1];
+      let score = 0;
+      let timeLeft = 15.0;
+      let objects = [];
+      let spawnAcc = 0;
+      let roadOffset = 0;
+      let running = true;
+      let rafId = null;
+      let lastTs = null;
 
-      const moveL = () => { if (running) carLane = Math.max(0, carLane - 1); };
-      const moveR = () => { if (running) carLane = Math.min(2, carLane + 1); };
-      const onKey = e => { if (!running) return; if (e.key === "ArrowLeft" || e.key === "a") moveL(); if (e.key === "ArrowRight" || e.key === "d") moveR(); };
-      document.getElementById("race-left").onclick = moveL;
-      document.getElementById("race-right").onclick = moveR;
+      const moveL = (e) => { if (e && e.cancelable) e.preventDefault(); if (running) carLane = Math.max(0, carLane - 1); };
+      const moveR = (e) => { if (e && e.cancelable) e.preventDefault(); if (running) carLane = Math.min(2, carLane + 1); };
+      const onKey = (e) => {
+        if (!running) return;
+        if (e.key === "ArrowLeft" || e.key === "a") carLane = Math.max(0, carLane - 1);
+        if (e.key === "ArrowRight" || e.key === "d") carLane = Math.min(2, carLane + 1);
+      };
+
+      // 모바일/PC 캔버스 직접 터치로 원하는 차선(0, 1, 2) 즉시 이동
+      const onCanvasPointer = (e) => {
+        if (!running) return;
+        if (e.cancelable) e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        const ratio = (clientX - rect.left) / rect.width;
+        if (ratio < 0.333) carLane = 0;
+        else if (ratio < 0.666) carLane = 1;
+        else carLane = 2;
+      };
+
+      const btnL = document.getElementById("race-left");
+      const btnR = document.getElementById("race-right");
+      btnL.addEventListener("pointerdown", moveL);
+      btnR.addEventListener("pointerdown", moveR);
+      canvas.addEventListener("pointerdown", onCanvasPointer);
       window.addEventListener("keydown", onKey);
 
-      const timerId = setInterval(() => {
-        if (!running) return;
-        timeLeft = Math.max(0, timeLeft - 0.1);
-        const el = document.getElementById("race-time");
-        if (el) el.textContent = `⏱️ ${timeLeft.toFixed(1)}초`;
-        if (timeLeft <= 0) endRace();
-      }, 100);
-
-      function cleanup() { running = false; clearInterval(timerId); cancelAnimationFrame(rafId); window.removeEventListener("keydown", onKey); }
+      function cleanup() {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener("keydown", onKey);
+        canvas.removeEventListener("pointerdown", onCanvasPointer);
+        btnL.removeEventListener("pointerdown", moveL);
+        btnR.removeEventListener("pointerdown", moveR);
+      }
       activeMgCleanup = cleanup;
 
       function endRace() {
@@ -1866,7 +1997,7 @@
         const area = document.getElementById("race-reward-area");
         area.classList.remove("hidden");
 
-        const rewardAp = score >= 90 ? 4 : score >= 40 ? 3 : 2;
+        const rewardAp = score >= 80 ? 4 : score >= 40 ? 3 : 2;
         const rewardMoney = Math.max(200, Math.min(500, 200 + score * 3));
         area.innerHTML = `
           <div style="font-weight:900; color:#5b21b6; margin-bottom:8px;">🏁 레이싱 종료! 점수 ${score}점 — 보상을 고르세요:</div>
@@ -1876,38 +2007,73 @@
           </div>`;
       }
 
-      function loop() {
+      function loop(ts) {
         if (!running) return;
-        roadOffset = (roadOffset + 6) % 40;
-        tick++;
-        if (tick % 25 === 0) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        // 시간 감소 (프레임 독립적)
+        timeLeft = Math.max(0, timeLeft - dt);
+        const tEl = document.getElementById("race-time");
+        if (tEl) tEl.textContent = `⏱️ ${timeLeft.toFixed(1)}초`;
+        if (timeLeft <= 0) { endRace(); return; }
+
+        // 적당한 주행 속도 (60Hz/120Hz 기기 무관하게 초당 170px로 일정!)
+        roadOffset = (roadOffset + 190 * dt) % 40;
+        spawnAcc += dt;
+        if (spawnAcc >= 0.72) {
+          spawnAcc = 0;
           const isBad = Math.random() < 0.36;
-          objects.push({ lane: Math.floor(Math.random() * 3), y: -24, bad: isBad, ico: isBad ? "🛢️" : (Math.random() < 0.5 ? "☀️" : "💨") });
+          objects.push({
+            lane: Math.floor(Math.random() * 3),
+            y: -24,
+            bad: isBad,
+            ico: isBad ? "🛢️" : (Math.random() < 0.5 ? "☀️" : "💨")
+          });
         }
 
-        ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, 360, 330);
-        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 4; ctx.setLineDash([20, 20]); ctx.lineDashOffset = -roadOffset;
+        // 도로 그리기
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, 0, 360, 330);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([20, 20]);
+        ctx.lineDashOffset = -roadOffset;
         [120, 240].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 330); ctx.stroke(); });
         ctx.setLineDash([]);
 
+        // 차선 이동 부드럽게 보간
+        const targetX = lanes[carLane];
+        carX += (targetX - carX) * Math.min(1, dt * 16);
+
+        // 오브젝트 이동 & 충돌 체크
         const carY = 270;
-        ctx.font = "30px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "30px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         for (let i = objects.length - 1; i >= 0; i--) {
-          const o = objects[i]; o.y += 5.2;
+          const o = objects[i];
+          o.y += 170 * dt;
           ctx.fillText(o.ico, lanes[o.lane], o.y);
-          if (o.lane === carLane && Math.abs(o.y - carY) < 32) {
+
+          if (Math.abs(lanes[o.lane] - carX) < 34 && Math.abs(o.y - carY) < 32) {
             score = Math.max(0, score + (o.bad ? -15 : 10));
             const sEl = document.getElementById("race-score");
             if (sEl) sEl.textContent = `⚡ 점수: ${score}점`;
             objects.splice(i, 1);
-          } else if (o.y > 360) objects.splice(i, 1);
+          } else if (o.y > 360) {
+            objects.splice(i, 1);
+          }
         }
 
-        const cx = lanes[carLane];
+        // 전기차 그리기 (호환 함수 사용 — 모바일 100% 정상 작동)
         ctx.fillStyle = "#10b981";
-        ctx.beginPath(); ctx.roundRect(cx - 22, carY - 25, 44, 50, 10); ctx.fill();
-        ctx.fillStyle = "#bae6fd"; ctx.fillRect(cx - 15, carY - 14, 30, 14);
-        ctx.font = "18px sans-serif"; ctx.fillText("⚡", cx, carY + 11);
+        fillRoundedRect(ctx, carX - 22, carY - 25, 44, 50, 10);
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(carX - 15, carY - 14, 30, 14);
+        ctx.font = "18px sans-serif";
+        ctx.fillText("⚡", carX, carY + 11);
 
         rafId = requestAnimationFrame(loop);
       }
