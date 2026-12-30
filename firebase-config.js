@@ -10,5 +10,5 @@ window.ZEH_CONFIG = {
   //    - 비워 두면("") 이 기기에서만 저장/테스트됩니다.
   //    - 30명 학생 태블릿을 실시간 연결하려면 아래 따옴표 안에 Firebase 주소를 넣으세요.
   //    - 예시: "https://my-zero-house-default-rtdb.firebaseio.com"
-  databaseURL: ""
+  databaseURL: "https://g-zero-house-jb-default-rtdb.asia-southeast1.firebasedatabase.app/"
 };
